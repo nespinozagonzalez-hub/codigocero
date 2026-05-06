@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hospital Lumina — Código Cero V6 · Edición Extendida</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#040711;--bg2:#071120;--panel:#0d1b2f;--panel2:#12243b;--line:#1d3d63;--line2:#2b6093;--text:#dff5ff;--muted:#83a9c4;--cyan:#00ffd5;--blue:#00c8ff;--green:#39ff88;--yellow:#ffcc33;--orange:#ff8a3d;--red:#ff4b6e;--purple:#b47cff;--coral:#ff7a6c;--mono:'Share Tech Mono',monospace;--display:'Exo 2',sans-serif;--body:'Rajdhani',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:var(--body);overflow-x:hidden}
+button,input,select,textarea{font-family:inherit}
+body:before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.016),rgba(255,255,255,.016) 1px,transparent 1px,transparent 4px);pointer-events:none;z-index:200}
+
+.screen{display:none;min-height:100vh}
+.screen.active{display:flex}
+.center{align-items:center;justify-content:center;text-align:center;padding:24px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 25%,rgba(0,200,255,.14),transparent 42%),linear-gradient(180deg,#040711,#071120 72%,#03050d)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,200,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,200,255,.06) 1px,transparent 1px);background-size:54px 54px;mask-image:radial-gradient(circle at center,black,transparent 78%);animation:grid 34s linear infinite}
+@keyframes grid{to{background-position:0 54px}}
+.orb{position:absolute;border-radius:50%;filter:blur(25px);opacity:.22;pointer-events:none}
+.o1{width:350px;height:350px;background:var(--blue);left:-130px;top:-90px}
+.o2{width:310px;height:310px;background:var(--purple);right:-130px;bottom:45px}
+
+.entry{width:min(880px,100%);position:relative;z-index:2}
+.badge{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(0,200,255,.35);background:rgba(0,200,255,.06);color:var(--blue);font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:8px 14px;margin-bottom:18px}
+.title{font-family:var(--display);font-size:clamp(42px,9vw,86px);font-weight:900;line-height:.9;text-transform:uppercase;color:#fff;text-shadow:0 0 28px rgba(0,200,255,.28)}
+.title span{color:var(--cyan)}
+.subtitle{font-size:clamp(16px,3vw,22px);color:#a8d8ef;line-height:1.55;max-width:780px;margin:18px auto 22px}
+.hero{border:1px solid rgba(0,200,255,.28);background:linear-gradient(180deg,rgba(13,27,47,.88),rgba(8,17,31,.88));box-shadow:0 0 50px rgba(0,200,255,.08);padding:16px;margin:18px auto 24px;max-width:740px;text-align:left}
+.hero-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.hero-cell{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);padding:12px;text-align:center}
+.hero-cell strong{display:block;font-family:var(--mono);font-size:24px;color:var(--yellow)}
+.hero-cell span{display:block;font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+
+.btn{background:transparent;border:2px solid var(--cyan);color:var(--cyan);padding:12px 16px;font-family:var(--display);font-weight:800;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:.2s;border-radius:2px}
+.btn:hover{background:var(--cyan);color:#03111b;box-shadow:0 0 30px rgba(0,255,213,.25)}
+.btn.secondary{border-color:var(--line2);color:#bfe9ff}
+.btn.secondary:hover{background:rgba(0,200,255,.1);color:#fff}
+.btn.warn{border-color:var(--yellow);color:var(--yellow)}
+.btn.warn:hover{background:var(--yellow);color:#03111b}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.danger:hover{background:var(--red);color:#fff}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+.input{width:min(430px,100%);background:rgba(0,200,255,.06);border:none;border-bottom:2px solid var(--cyan);outline:none;color:#fff;font-family:var(--mono);font-size:22px;text-align:center;letter-spacing:2px;padding:14px;margin:16px auto 20px;display:block;text-transform:uppercase}
+
+.load-lines{font-family:var(--mono);font-size:12px;color:var(--muted);display:grid;gap:10px;text-align:left}
+.load-lines span.active{color:var(--cyan)}
+.load-lines span.done{color:var(--green)}
+.bar{height:12px;background:#030813;border:1px solid var(--line);overflow:hidden;margin-top:14px}
+.bar span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:.35s}
+
+/* Tutorial */
+.tut-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0}
+.tut-card{border:1px solid var(--line);background:rgba(0,0,0,.25);padding:14px;text-align:left}
+.tut-card h4{font-family:var(--display);color:var(--cyan);font-size:14px;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.tut-card p{color:#cdefff;font-size:14px;line-height:1.5}
+.tut-card .ti{font-size:28px;margin-bottom:6px}
+
+/* Game shell */
+#game{display:none;flex-direction:column;min-height:100vh;background:radial-gradient(circle at 30% 10%,rgba(0,200,255,.08),transparent 35%),linear-gradient(180deg,#040711,#07101d)}
+#game.active{display:flex}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(4,7,17,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+.brand{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;flex:1;min-width:200px}
+.agent{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.clock{font-family:var(--mono);font-size:10px;border:1px solid rgba(255,204,51,.35);color:var(--yellow);padding:5px 9px;background:rgba(255,204,51,.07)}
+.session-timer{font-family:var(--mono);font-size:10px;border:1px solid rgba(0,255,213,.35);color:var(--cyan);padding:5px 9px;background:rgba(0,255,213,.07)}
+.iconbtn{background:transparent;border:1px solid var(--line2);color:var(--muted);width:36px;height:36px;cursor:pointer;font-size:14px;transition:.2s}
+.iconbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+
+.tabs{display:flex;overflow-x:auto;background:#07101d;border-bottom:1px solid var(--line)}
+.tab{background:transparent;border:none;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:13px 16px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;position:relative}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan);background:rgba(0,200,255,.06)}
+.tab .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--coral);box-shadow:0 0 6px var(--coral);display:none}
+.tab.has-new .dot{display:block;animation:pulse 1.5s infinite}
+@keyframes pulse{50%{opacity:.4}}
+
+.wrap{display:grid;grid-template-columns:320px 1fr 340px;gap:14px;padding:14px;flex:1}
+.panel{display:none}
+.panel.active{display:grid}
+
+.card{background:rgba(13,27,47,.86);border:1px solid var(--line);box-shadow:0 0 28px rgba(0,0,0,.18);margin-bottom:14px;overflow:hidden}
+.head{background:rgba(0,200,255,.08);border-bottom:1px solid var(--line);padding:10px 12px;font-family:var(--mono);font-size:10px;color:var(--cyan);letter-spacing:1.5px;text-transform:uppercase;display:flex;justify-content:space-between;gap:10px}
+.body{padding:12px}
+.txt{font-size:14px;color:#bcdff1;line-height:1.55}
+
+/* Map */
+.city{position:relative;min-height:590px;border:1px solid var(--line);background:radial-gradient(circle at 20% 20%,rgba(0,200,255,.09),transparent 28%),radial-gradient(circle at 80% 65%,rgba(180,124,255,.09),transparent 30%),linear-gradient(135deg,rgba(255,255,255,.03) 25%,transparent 25%) 0 0/36px 36px,#08111f;overflow:hidden}
+.road{position:absolute;background:rgba(0,200,255,.07);border:1px solid rgba(0,200,255,.08)}
+.r1{width:120%;height:54px;left:-10%;top:44%;transform:rotate(-18deg)}
+.r2{width:54px;height:120%;left:49%;top:-10%;transform:rotate(10deg)}
+.r3{width:80%;height:38px;left:10%;top:70%;transform:rotate(8deg)}
+.zone{position:absolute;width:138px;min-height:96px;border:1px solid rgba(0,200,255,.35);background:linear-gradient(180deg,rgba(13,27,47,.96),rgba(6,14,26,.96));box-shadow:0 0 24px rgba(0,200,255,.08);padding:10px;cursor:pointer;transition:.22s;z-index:2}
+.zone:hover{transform:translateY(-3px);border-color:var(--cyan)}
+.zone.locked{opacity:.35;filter:grayscale(.9);cursor:not-allowed}
+.zone.done{border-color:var(--green)}
+.zone.hot{border-color:var(--red);animation:pulseZone 1.6s infinite}
+.zone.active{border-color:var(--yellow);box-shadow:0 0 36px rgba(255,204,51,.3)}
+@keyframes pulseZone{50%{box-shadow:0 0 34px rgba(255,75,110,.35)}}
+.z1{left:7%;top:11%}.z2{left:40%;top:7%}.z3{right:7%;top:18%}.z4{left:18%;top:43%}.z5{right:18%;top:47%}.z6{left:6%;bottom:10%}.z7{left:43%;bottom:8%}.z8{right:5%;bottom:11%}
+.zone-icon{font-size:25px}
+.zone-name{font-family:var(--display);font-weight:800;font-size:14px;color:#fff;line-height:1.05;text-transform:uppercase}
+.zone-meta{font-family:var(--mono);font-size:8px;color:var(--muted);margin-top:5px}
+.zone-status{font-family:var(--mono);font-size:9px;color:var(--yellow);margin-top:5px}
+
+/* Stats */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);padding:9px}
+.stat small{display:block;font-family:var(--mono);font-size:8px;color:var(--muted);text-transform:uppercase}
+.stat strong{font-family:var(--mono);font-size:20px}
+.meter{height:10px;background:#030813;border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.meter span{display:block;height:100%;width:50%;transition:.45s;background:var(--cyan)}
+.alert{font-family:var(--display);font-size:30px;font-weight:900;text-align:center;text-transform:uppercase;color:var(--yellow)}
+
+/* HUD */
+.hud{border:1px solid rgba(255,204,51,.36);background:linear-gradient(180deg,rgba(255,204,51,.08),rgba(0,0,0,.16))}
+.hud-top{display:flex;gap:10px;align-items:center;padding:10px;border-bottom:1px solid rgba(255,204,51,.18)}
+.hud-pic{width:58px;height:58px;border:1px solid rgba(0,255,213,.35);background:#06101d;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hud-pic img{width:100%;height:100%;object-fit:cover;object-position:top center}
+.hud-title{font-family:var(--display);font-weight:900;color:#fff;font-size:15px}
+.hud-k{font-family:var(--mono);font-size:8px;color:var(--yellow);letter-spacing:1px;text-transform:uppercase}
+.hud-npc{font-size:12px;color:var(--muted)}
+.hud-row{display:grid;grid-template-columns:80px 1fr;gap:8px;margin-bottom:7px;font-size:12px}
+.hud-row b{font-family:var(--mono);font-size:8px;color:var(--muted);text-transform:uppercase}
+.progress-bar{height:8px;background:#030813;border:1px solid var(--line);overflow:hidden;margin-top:8px}
+.progress-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--cyan));transition:.45s}
+
+/* Inventory */
+.inventory{display:grid;grid-template-columns:1fr;gap:8px}
+.tool{display:grid;grid-template-columns:54px 1fr;gap:8px;align-items:center;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.07);padding:8px;transition:.2s}
+.tool.unlocked{border-color:rgba(0,255,213,.32);background:rgba(0,255,213,.05)}
+.tool.locked{opacity:.38;filter:grayscale(.8)}
+.tool img{width:54px;height:54px;object-fit:contain;background:rgba(0,200,255,.04)}
+.tool-name{font-family:var(--display);font-weight:800;font-size:13px;color:#fff;text-transform:uppercase}
+.tool-desc{font-size:12px;color:var(--muted);line-height:1.25}
+.tool-tag{font-family:var(--mono);font-size:8px;color:var(--cyan);margin-top:3px}
+.combine{border:1px dashed rgba(255,204,51,.45);background:rgba(255,204,51,.05);padding:10px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.slot{min-height:82px;border:1px dashed var(--line2);background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--mono);font-size:10px;color:var(--muted);padding:6px}
+.slot .tool{width:100%;cursor:pointer}
+
+.log{display:grid;gap:8px;max-height:280px;overflow:auto}
+.log-item{border-left:3px solid var(--line2);background:rgba(0,0,0,.18);padding:9px;font-size:12px;color:#bcdff1}
+.log-item b{color:var(--cyan)}
+.log-item.warn{border-left-color:var(--yellow)}
+.log-item.good{border-left-color:var(--green)}
+.log-item.bad{border-left-color:var(--red)}
+.good{color:var(--green)}.yellow{color:var(--yellow)}.red{color:var(--red)}.cyan{color:var(--cyan)}.purple{color:var(--purple)}.coral{color:var(--coral)}
+
+.fragment{font-family:var(--mono);font-size:18px;color:var(--yellow);border:1px solid rgba(255,204,51,.32);background:rgba(255,204,51,.08);padding:6px 10px;display:inline-block}
+
+/* Evidence and Mission lists */
+.evidence-grid,.mission-list{display:grid;gap:12px}
+.evidence-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.e-card{border:1px solid var(--line);background:rgba(0,0,0,.18);padding:12px;min-height:125px}
+.e-card.locked{opacity:.45;filter:grayscale(1)}
+.e-card h3{font-family:var(--display);font-size:17px;color:#fff;margin:5px 0}
+.e-card p{font-size:13px;color:var(--muted);line-height:1.45}
+.mission-row{border:1px solid var(--line);background:rgba(0,0,0,.18);padding:12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.mission-row.done{border-color:rgba(57,255,136,.35)}
+.mission-row.locked{opacity:.45}
+.mission-row.active{border-color:var(--yellow);box-shadow:inset 0 0 18px rgba(255,204,51,.1)}
+.mission-num{font-family:var(--mono);color:var(--cyan);font-size:16px}
+.mission-title{font-family:var(--display);font-weight:800;color:#fff}
+.mission-desc{font-size:12px;color:var(--muted)}
+
+.req{border:1px solid var(--line);background:rgba(0,0,0,.18);padding:10px;font-family:var(--mono);font-size:11px;color:var(--muted);margin:8px 0}
+.req.ok{border-color:rgba(57,255,136,.35);color:var(--green);background:rgba(57,255,136,.05)}
+
+/* Modal */
+.modal{display:none;position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.84);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px}
+.modal.open{display:flex}
+.sheet{width:min(940px,100%);max-height:92vh;overflow:auto;background:linear-gradient(180deg,#0d1b2f,#07101d);border:1px solid var(--line2);box-shadow:0 0 70px rgba(0,200,255,.16)}
+.sheet-head{padding:14px 16px;border-bottom:1px solid var(--line);background:rgba(0,200,255,.08);display:flex;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:5}
+.sheet-k{font-family:var(--mono);font-size:9px;color:var(--cyan);letter-spacing:2px;text-transform:uppercase}
+.sheet-title{font-family:var(--display);font-size:25px;font-weight:900;color:#fff;text-transform:uppercase}
+.x{border:1px solid var(--line);background:transparent;color:var(--muted);width:34px;height:34px;cursor:pointer}
+.x:hover{border-color:var(--red);color:var(--red)}
+.sheet-body{padding:16px}
+
+.dialogue{display:grid;grid-template-columns:200px 1fr;gap:16px}
+.npc-card{border:1px solid var(--line);background:rgba(0,0,0,.22);overflow:hidden}
+.npc-portrait{height:260px;background:#06101d;display:flex;align-items:flex-end;justify-content:center}
+.npc-portrait img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.npc-info{padding:10px;border-top:1px solid var(--line)}
+.npc-name{font-family:var(--display);font-weight:900;font-size:18px}
+.npc-role{font-family:var(--mono);font-size:9px;color:var(--cyan);letter-spacing:1px;text-transform:uppercase}
+.dialogue-panel{border:1px solid rgba(0,255,213,.25);background:linear-gradient(180deg,rgba(0,255,213,.06),rgba(0,0,0,.18));padding:14px;display:flex;flex-direction:column;min-height:260px}
+.dialogue-text{font-size:18px;line-height:1.55;color:#eafaff;white-space:pre-line;flex:1}
+.brief{border:1px solid rgba(255,204,51,.32);background:rgba(255,204,51,.06);padding:12px;margin-top:12px}
+.brief h3{font-family:var(--display);font-weight:900;color:#fff}
+.brief-grid{display:grid;grid-template-columns:105px 1fr;gap:7px;font-size:13px}
+.brief-grid b{font-family:var(--mono);font-size:9px;color:var(--yellow);text-transform:uppercase}
+
+.ambient{border:1px dashed rgba(255,204,51,.35);background:rgba(255,204,51,.05);padding:12px;font-size:14px;color:#ffe6a0;line-height:1.55;margin-bottom:14px}
+.narr{background:rgba(0,200,255,.05);border-left:3px solid var(--cyan);padding:12px;font-size:15px;color:#cdefff;line-height:1.6;margin-bottom:14px}
+.data-box{border:1px solid var(--line);background:rgba(0,0,0,.2);padding:12px;margin-bottom:14px}
+.data-row{display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06);padding:7px 0;font-family:var(--mono);font-size:12px}
+
+.decision{font-family:var(--display);font-size:19px;font-weight:800;color:#fff;margin-bottom:10px}
+.options{display:grid;gap:8px}
+.opt{background:rgba(13,27,47,.88);border:1px solid var(--line);color:var(--text);text-align:left;padding:13px;cursor:pointer;display:flex;gap:10px;line-height:1.35;font-size:14px;font-family:inherit}
+.opt:hover:not(:disabled){border-color:var(--cyan)}
+.opt.correct{border-color:var(--green);background:rgba(57,255,136,.08)}
+.opt.wrong{border-color:var(--red);background:rgba(255,75,110,.08)}
+.letter{font-family:var(--mono);color:var(--cyan);min-width:20px}
+
+.feedback{display:none;margin-top:12px;border-left:4px solid var(--line);padding:12px;background:rgba(0,0,0,.2);font-size:14px;color:#cdefff;line-height:1.55}
+.feedback.show{display:block}
+.feedback.good{border-left-color:var(--green)}
+.feedback.bad{border-left-color:var(--red)}
+.feedback.info{border-left-color:var(--cyan)}
+
+/* Drag & drop */
+.drag-area{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bank,.zones-drop{border:1px solid var(--line);background:rgba(0,0,0,.15);padding:10px;min-height:100px}
+.drag-card{border:1px solid var(--line2);background:rgba(0,200,255,.08);padding:9px;margin:7px 0;cursor:grab;font-size:13px;line-height:1.25;transition:.15s}
+.drag-card:hover,.drag-card.selected{border-color:var(--yellow);box-shadow:0 0 18px rgba(255,204,51,.12)}
+.drop{min-height:56px;border:1px dashed var(--line2);background:rgba(0,0,0,.2);padding:8px;margin:8px 0;transition:.2s}
+.drop-title{font-family:var(--mono);font-size:10px;color:var(--yellow);text-transform:uppercase;margin-bottom:6px}
+.drop.over{border-color:var(--cyan);background:rgba(0,255,213,.08)}
+.route-slots{display:grid;gap:8px}
+.slotrow{display:grid;grid-template-columns:42px 1fr;gap:8px;align-items:center}
+.slotnum{font-family:var(--mono);color:var(--yellow);text-align:center;font-size:18px}
+
+/* Word search */
+.word-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;background:rgba(0,0,0,.22);border:1px solid var(--line);padding:8px;margin-bottom:12px}
+.cell{font-family:var(--mono);text-align:center;background:rgba(0,200,255,.05);border:1px solid rgba(255,255,255,.04);padding:6px 0;color:#aee9ff;font-size:13px;font-weight:700;user-select:none}
+.word-grid.playable .cell{cursor:pointer;transition:.12s}
+.word-grid.playable .cell:hover{border-color:var(--cyan);background:rgba(0,255,213,.12)}
+.cell.sel{background:rgba(255,204,51,.22)!important;border-color:var(--yellow)!important;color:#fff}
+.cell.ok{background:rgba(57,255,136,.22)!important;border-color:var(--green)!important;color:var(--green)}
+.word-bank-status{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.word-chip{border:1px solid var(--line2);background:rgba(0,0,0,.2);color:#cdefff;padding:8px 10px;font-family:var(--mono);font-size:11px}
+.word-chip.found{border-color:var(--green);background:rgba(57,255,136,.08);color:var(--green)}
+.word-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+.code-input{width:100%;background:#050814;border:1px solid rgba(255,204,51,.4);color:var(--yellow);font-family:var(--mono);font-size:22px;letter-spacing:4px;text-align:center;padding:12px;text-transform:uppercase}
+
+/* Reward / popup / toast */
+.reward{display:none;position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.72);backdrop-filter:blur(7px);align-items:center;justify-content:center;padding:18px}
+.reward.show{display:flex}
+.reward-box{width:min(560px,100%);border:1px solid var(--cyan);background:linear-gradient(180deg,#0d1b2f,#050814);box-shadow:0 0 80px rgba(0,255,213,.2);padding:22px;text-align:center;animation:rewardIn .35s ease}
+@keyframes rewardIn{from{transform:scale(.85);opacity:0}}
+.reward-type{font-family:var(--mono);font-size:10px;color:var(--yellow);letter-spacing:2px;text-transform:uppercase}
+.reward-title{font-family:var(--display);font-size:34px;font-weight:900;color:#fff;text-transform:uppercase;margin:6px 0}
+.reward-desc{font-size:16px;color:#bcdff1;line-height:1.45}
+.reward-img{height:130px;object-fit:contain;margin:8px auto;display:block;background:rgba(0,200,255,.04)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);z-index:130;background:#07101d;border:1px solid var(--line2);color:#fff;font-family:var(--mono);font-size:12px;padding:10px 14px;opacity:0;transition:.25s;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.popup{position:fixed;right:14px;top:72px;z-index:70;width:min(360px,calc(100vw - 28px));border:1px solid var(--yellow);background:#07101d;box-shadow:0 0 34px rgba(255,204,51,.18);padding:13px;transform:translateX(120%);transition:.32s}
+.popup.show{transform:translateX(0)}
+.popup-type{font-family:var(--mono);font-size:9px;color:var(--yellow);letter-spacing:2px;text-transform:uppercase}
+.popup-title{font-family:var(--display);font-weight:900;color:#fff;margin-top:4px}
+.popup-text{font-size:13px;color:#bcdff1;line-height:1.35;margin-top:3px}
+
+/* Final */
+.final-card{width:min(820px,100%);border:1px solid var(--line2);background:rgba(13,27,47,.92);padding:24px;position:relative;z-index:2}
+.final-rank{font-family:var(--display);font-size:88px;font-weight:900;color:var(--green);text-shadow:0 0 34px rgba(57,255,136,.35);line-height:1}
+.final-title{font-family:var(--display);font-size:34px;font-weight:900;text-transform:uppercase}
+.final-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:18px 0}
+.report-q{border:1px solid var(--line);background:rgba(0,0,0,.18);padding:12px;margin:10px 0}
+.report-q label{display:block;font-family:var(--display);font-weight:800;color:#fff;margin-bottom:7px}
+.report-q textarea{width:100%;min-height:72px;background:rgba(0,200,255,.04);border:1px solid var(--line);outline:none;color:#fff;padding:10px;font-size:14px;resize:vertical;font-family:inherit}
+
+/* Exploration */
+.explore-wrap{display:grid;grid-template-columns:1fr;gap:14px}
+.explore-brief{border:1px solid rgba(0,255,213,.28);background:rgba(0,255,213,.05);padding:12px}
+.explore-brief h3{font-family:var(--display);font-size:22px;color:#fff;text-transform:uppercase;margin-bottom:6px}
+.clue-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.clue-card{border:1px solid var(--line);background:linear-gradient(180deg,rgba(0,200,255,.055),rgba(0,0,0,.18));padding:12px;min-height:120px;cursor:pointer;transition:.2s;position:relative;overflow:hidden}
+.clue-card:hover{border-color:var(--cyan);transform:translateY(-2px);box-shadow:0 0 22px rgba(0,255,213,.12)}
+.clue-card.found{border-color:var(--green);background:rgba(57,255,136,.07)}
+.clue-card.hidden-clue{border-style:dashed;opacity:.7}
+.clue-icon{font-size:30px;margin-bottom:6px}
+.clue-title{font-family:var(--display);font-weight:900;color:#fff;text-transform:uppercase;font-size:15px}
+.clue-text{font-size:13px;color:var(--muted);line-height:1.35;margin-top:5px}
+.clue-tag{font-family:var(--mono);font-size:8px;color:var(--yellow);letter-spacing:1px;text-transform:uppercase;margin-top:8px}
+.explore-progress{font-family:var(--mono);font-size:11px;color:var(--yellow);letter-spacing:1px;margin:10px 0}
+.mini-alert{border-left:4px solid var(--cyan);background:rgba(0,200,255,.07);padding:10px;color:#dff5ff;font-size:13px;line-height:1.45}
+
+/* Sub-challenge */
+.sub-stage-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.sub-stage{font-family:var(--mono);font-size:11px;padding:8px 12px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--muted);text-transform:uppercase}
+.sub-stage.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,255,213,.07)}
+.sub-stage.done{border-color:var(--green);color:var(--green);background:rgba(57,255,136,.07)}
+
+/* Triage cards */
+.triage-board{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.triage-col{border:1px dashed var(--line2);background:rgba(0,0,0,.2);padding:8px;min-height:120px}
+.triage-col h4{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:1px;text-align:center;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.triage-col[data-cat="rojo"] h4{color:var(--red);border-bottom-color:rgba(255,75,110,.4)}
+.triage-col[data-cat="amarillo"] h4{color:var(--yellow);border-bottom-color:rgba(255,204,51,.4)}
+.triage-col[data-cat="verde"] h4{color:var(--green);border-bottom-color:rgba(57,255,136,.4)}
+.triage-col.over{background:rgba(0,255,213,.06)}
+.patient-card{border:1px solid var(--line2);background:rgba(0,200,255,.07);padding:8px;margin:6px 0;cursor:grab;font-size:12px;line-height:1.35;transition:.15s}
+.patient-card.selected{border-color:var(--yellow);box-shadow:0 0 14px rgba(255,204,51,.18)}
+.patient-card b{display:block;font-family:var(--display);color:#fff;margin-bottom:3px}
+
+/* Scene inspect */
+.scene-wrap{position:relative;width:100%;border:1px solid var(--line);background:linear-gradient(180deg,#1a1207,#3a1f08);min-height:340px;overflow:hidden;margin:10px 0}
+.scene-bg{position:absolute;inset:0;background:radial-gradient(circle at 30% 30%,rgba(255,204,51,.08),transparent 40%),radial-gradient(circle at 70% 70%,rgba(255,75,110,.06),transparent 40%)}
+.hotspot{position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,204,51,.18);border:2px dashed rgba(255,204,51,.5);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:24px;transition:.2s}
+.hotspot:hover{background:rgba(255,204,51,.32);transform:scale(1.1)}
+.hotspot.found{background:rgba(57,255,136,.22);border-color:var(--green);border-style:solid}
+.hotspot-label{position:absolute;font-family:var(--mono);font-size:10px;color:#fff;background:rgba(0,0,0,.7);padding:3px 6px;white-space:nowrap;transform:translateY(60px);pointer-events:none}
+
+/* Calculation */
+.calc-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;margin:12px auto}
+.calc-pad button{font-family:var(--mono);font-size:18px;padding:14px;background:rgba(0,200,255,.07);border:1px solid var(--line2);color:#fff;cursor:pointer;border-radius:2px;transition:.15s}
+.calc-pad button:hover{background:rgba(0,255,213,.15)}
+.calc-display{font-family:var(--mono);font-size:30px;color:var(--cyan);text-align:center;background:#040711;border:1px solid var(--line2);padding:14px;letter-spacing:2px}
+
+/* Fact-check */
+.fact-list{display:grid;gap:10px;margin:10px 0}
+.fact-card{border:1px solid var(--line);background:rgba(0,0,0,.2);padding:12px}
+.fact-text{font-size:13px;color:#cdefff;line-height:1.5;margin-bottom:8px;font-style:italic}
+.fact-source{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.fact-actions{display:flex;gap:6px;flex-wrap:wrap}
+.fact-btn{font-family:var(--mono);font-size:11px;padding:6px 10px;background:transparent;border:1px solid var(--line2);color:var(--muted);cursor:pointer;border-radius:2px}
+.fact-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.fact-btn.sel-true{border-color:var(--green);color:var(--green);background:rgba(57,255,136,.08)}
+.fact-btn.sel-false{border-color:var(--red);color:var(--red);background:rgba(255,75,110,.08)}
+.fact-btn.sel-unknown{border-color:var(--yellow);color:var(--yellow);background:rgba(255,204,51,.08)}
+
+/* Help / hint */
+.hint-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(180,124,255,.1);border:1px solid var(--purple);color:var(--purple);padding:8px 12px;font-family:var(--mono);font-size:11px;cursor:pointer;text-transform:uppercase;letter-spacing:1px;transition:.2s}
+.hint-btn:hover{background:var(--purple);color:#fff}
+.hint-btn:disabled{opacity:.4;cursor:not-allowed}
+.hint-tag{display:inline-block;font-family:var(--mono);font-size:9px;color:var(--coral);margin-left:8px}
+.attempts{font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:auto}
+
+/* Help screen */
+.help-section{margin-bottom:20px}
+.help-section h4{font-family:var(--display);color:var(--cyan);font-size:14px;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.glossary{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.glossary-term{border:1px solid var(--line);background:rgba(0,0,0,.18);padding:10px}
+.glossary-term b{display:block;color:var(--yellow);font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.glossary-term span{font-size:13px;color:#cdefff;line-height:1.4}
+
+/* Risk meter widget */
+.risk-slider{margin:14px 0}
+.risk-slider label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-bottom:6px}
+.risk-slider input{width:100%;accent-color:var(--cyan)}
+
+/* Recap */
+.recap-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0}
+.recap-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);background:rgba(0,0,0,.18);padding:10px;font-size:13px}
+.recap-row .stars{font-family:var(--mono);color:var(--yellow);font-size:14px}
+
+/* Responsive */
+@media(max-width:1120px){.wrap{grid-template-columns:1fr}.side,.right{display:grid;grid-template-columns:1fr 1fr;gap:14px}.city{min-height:650px}}
+@media(max-width:760px){.hero-row,.side,.right,.drag-area,.triage-board{grid-template-columns:1fr;display:grid}.city{min-height:820px}.z1{left:5%;top:5%}.z2{right:5%;left:auto;top:10%}.z3{left:8%;right:auto;top:25%}.z4{right:5%;left:auto;top:33%}.z5{left:8%;right:auto;top:49%}.z6{right:5%;left:auto;bottom:23%}.z7{left:8%;bottom:10%}.z8{right:5%;bottom:5%}.dialogue{grid-template-columns:1fr}.npc-portrait{height:230px}.word-grid{gap:2px}.cell{font-size:11px;padding:4px 0}.calc-pad{max-width:100%}}
+/* ===== V6 ADDITIONAL STYLES (challenge UIs) ===== */
+.stage-tabs{display:flex;gap:6px;margin:8px 0 14px}
+.stage-tab{flex:1;padding:8px 12px;border:1px solid var(--line);background:rgba(0,0,0,.25);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;text-align:center;color:var(--mid)}
+.stage-tab.active{border-color:var(--cyan);color:var(--cyan);background:rgba(91,213,232,.08)}
+.stage-tab.done{border-color:var(--green);color:var(--green)}
+.triage-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}
+.patient-card{border:1px solid var(--line);background:rgba(0,0,0,.25);padding:12px}
+.patient-name{font-family:var(--mono);font-size:13px;color:var(--cyan);margin-bottom:4px}
+.patient-signs{font-size:12px;margin-bottom:8px}
+.triage-options{display:flex;gap:4px;flex-wrap:wrap}
+.triage-btn{flex:1;min-width:60px;padding:6px 4px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--mid);font-family:var(--mono);font-size:10px;cursor:pointer;letter-spacing:.05em}
+.triage-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.triage-btn.sel-rojo{border-color:var(--red);color:var(--red);background:rgba(232,78,107,.12)}
+.triage-btn.sel-amarillo{border-color:var(--yellow);color:var(--yellow);background:rgba(243,201,82,.12)}
+.triage-btn.sel-verde{border-color:var(--green);color:var(--green);background:rgba(108,208,158,.12)}
+.scene-wrap{position:relative;width:100%;height:280px;border:1px solid var(--line);background:linear-gradient(135deg,#1a2540,#0d1525);overflow:hidden;margin:10px 0}
+.scene-bg-text{position:absolute;bottom:8px;left:10px;color:rgba(255,255,255,.25);font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase}
+.hotspot{position:absolute;width:36px;height:36px;border-radius:50%;background:rgba(91,213,232,.25);border:2px solid var(--cyan);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:bold;cursor:pointer;transform:translate(-50%,-50%);animation:pulse 2s infinite}
+.hotspot:hover{background:rgba(91,213,232,.5);transform:translate(-50%,-50%) scale(1.1)}
+.hotspot.found{background:rgba(108,208,158,.4);border-color:var(--green);color:var(--green);animation:none}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(91,213,232,.6)}50%{box-shadow:0 0 0 8px rgba(91,213,232,0)}}
+.inspect-list{border:1px solid var(--line);background:rgba(0,0,0,.25);padding:10px;margin:10px 0;font-size:13px}
+.inspect-list ul{margin:6px 0 0 18px;font-size:12px}
+.inspect-list li{margin:4px 0}
+.calc-pad{border:1px solid var(--line);background:rgba(0,0,0,.25);padding:14px;margin:10px 0}
+.calc-pad label{display:block;font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:6px}
+.calc-pad input{width:100%;background:rgba(0,0,0,.4);border:1px solid var(--line2);color:var(--white);padding:10px;font-family:var(--mono);font-size:18px;text-align:center}
+.fact-list,.action-list,.risk-list,.link-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:10px 0}
+.fact-card{border:1px solid var(--line);background:rgba(0,0,0,.25);padding:12px}
+.fact-source{font-family:var(--mono);font-size:11px;color:var(--yellow);margin-bottom:4px}
+.fact-content{font-style:italic;color:var(--white);margin:6px 0;font-size:13px}
+.fact-buttons,.risk-buttons{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.fact-btn,.risk-btn{flex:1;min-width:90px;padding:6px 8px;border:1px solid var(--line);background:rgba(0,0,0,.3);color:var(--mid);font-family:var(--mono);font-size:10px;cursor:pointer}
+.fact-btn:hover,.risk-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.fact-btn.sel-verdadero{border-color:var(--green);color:var(--green);background:rgba(108,208,158,.12)}
+.fact-btn.sel-falso{border-color:var(--red);color:var(--red);background:rgba(232,78,107,.12)}
+.fact-btn.sel-no_verificable{border-color:var(--yellow);color:var(--yellow);background:rgba(243,201,82,.12)}
+.risk-btn.sel-sube{border-color:var(--red);color:var(--red);background:rgba(232,78,107,.12)}
+.risk-btn.sel-baja{border-color:var(--green);color:var(--green);background:rgba(108,208,158,.12)}
+.risk-item,.action-item,.link-card{border:1px solid var(--line);background:rgba(0,0,0,.25);padding:10px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.risk-text,.action-text{flex:1;font-size:13px}
+.action-check{font-size:18px;color:var(--mid);width:24px;text-align:center}
+.action-item.sel{border-color:var(--cyan);background:rgba(91,213,232,.1)}
+.action-item.sel .action-check{color:var(--cyan)}
+.link-card{flex-direction:column;align-items:stretch}
+.link-card.selected{border-color:var(--cyan);background:rgba(91,213,232,.1)}
+.link-tag{font-family:var(--mono);font-size:10px;color:var(--mid);margin-top:4px;letter-spacing:.1em}
+.link-card.selected .link-tag{color:var(--cyan)}
+.hint-btn{padding:8px 12px;border:1px dashed var(--yellow);background:rgba(243,201,82,.08);color:var(--yellow);font-family:var(--mono);font-size:11px;cursor:pointer;letter-spacing:.05em}
+.hint-btn:hover{background:rgba(243,201,82,.18)}
+.hint-modal{padding:14px}
+.hint-header{font-family:var(--mono);font-size:13px;color:var(--yellow);letter-spacing:.15em;margin-bottom:10px;text-transform:uppercase}
+.hint-body{padding:14px;border:1px solid var(--line2);background:rgba(243,201,82,.06);color:var(--white);font-size:14px;line-height:1.5;margin-bottom:10px}
+.hint-cost{font-family:var(--mono);font-size:11px;color:var(--mid);margin-bottom:12px}
+#helpModal .modal-card{max-width:760px}
+.help-section{border:1px solid var(--line);background:rgba(0,0,0,.2);padding:14px;margin-bottom:10px}
+.help-section h3{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:.15em;margin-bottom:8px;text-transform:uppercase}
+.help-section ul{margin:0 0 0 18px;font-size:13px;line-height:1.7}
+.help-section li{margin:4px 0}
+.session-timer{font-family:var(--mono);font-size:11px;color:var(--cyan);letter-spacing:.1em;padding:4px 8px;border:1px solid var(--line2)}
+.icon-btn{padding:6px 10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--mid);font-family:var(--mono);font-size:11px;cursor:pointer;letter-spacing:.1em}
+.icon-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+</style>
+</head>
+<body>
+<!-- ============== SCREENS ============== -->
+<section id="cover" class="screen center active">
+  <div class="grid"></div><div class="orb o1"></div><div class="orb o2"></div>
+  <div class="entry">
+    <div class="badge">🏥 Hospital Lumina · Código Cero V6 · Edición Extendida</div>
+    <h1 class="title">Código <span>Cero</span></h1>
+    <p class="subtitle">Investigación epidemiológica avanzada. 8 misiones, 16 desafíos, exploración con pistas ocultas, sistema LEO-7 de ayudas, sopa de letras real, fact-checking y combinaciones de evidencia.</p>
+    <div class="hero">
+      <div class="hero-row">
+        <div class="hero-cell"><strong>~60</strong><span>min de juego</span></div>
+        <div class="hero-cell"><strong>16</strong><span>desafíos</span></div>
+        <div class="hero-cell"><strong>8</strong><span>NPC interactivos</span></div>
+      </div>
+    </div>
+    <input id="agentInput" class="input" placeholder="NOMBRE DEL AGENTE" maxlength="24">
+    <button id="startBtn" class="btn" disabled onclick="startLoading()">Activar vigilancia epidemiológica</button>
+  </div>
+</section>
+
+<section id="loading" class="screen center">
+  <div class="grid"></div><div class="orb o1"></div>
+  <div class="entry">
+    <div class="badge">Sistema Centinela</div>
+    <h2 class="title" style="font-size:44px">Inicializando <span>V6</span></h2>
+    <div class="hero">
+      <div class="load-lines" id="loadLines">
+        <span>[ ] Cargando assets PNG y NPC</span>
+        <span>[ ] Sincronizando sistema LEO-7</span>
+        <span>[ ] Activando 16 desafíos interactivos</span>
+        <span>[ ] Generando sopa de letras con direcciones aleatorias</span>
+        <span>[ ] Configurando exploración con pistas ocultas</span>
+        <span>[ ] Bloqueando informe final tras requisitos</span>
+      </div>
+      <div class="bar"><span id="loadBar"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="brief" class="screen center">
+  <div class="grid"></div><div class="orb o1"></div><div class="orb o2"></div>
+  <div class="entry">
+    <div class="badge">Briefing · Dra. Rivas + LEO-7</div>
+    <h2 class="title" style="font-size:52px">Misión <span>Centinela</span></h2>
+    <div class="hero">
+      <p class="txt"><b>Dra. Emilia Rivas:</b><br>"Agente, tenemos un evento sanitario en desarrollo. No basta con responder bien: van a tener que <b class="cyan">conversar</b> con cada NPC, <b class="cyan">explorar</b> cada zona buscando pistas, <b class="cyan">arrastrar</b> evidencias, <b class="cyan">combinar</b> objetos en el inventario y tomar decisiones bajo presión."<br><br>
+      <b>LEO-7:</b><br>"Protocolo activo. Si quedan atascados, pueden pedirme una pista — pero las pistas tienen costo en evidencia. Cada misión tiene <b class="yellow">dos etapas</b>: una de campo y una analítica. Todas las decisiones afectan riesgo, confianza y evidencia."</p>
+    </div>
+    <button class="btn" onclick="show('tutorial')">Ver tutorial rápido</button>
+    <button class="btn secondary" onclick="launchGame()" style="margin-left:8px">Saltar al juego</button>
+  </div>
+</section>
+
+<section id="tutorial" class="screen center">
+  <div class="grid"></div><div class="orb o2"></div>
+  <div class="entry">
+    <div class="badge">Tutorial · 60 segundos</div>
+    <h2 class="title" style="font-size:42px">Cómo <span>jugar</span></h2>
+    <div class="tut-grid">
+      <div class="tut-card"><div class="ti">🗺️</div><h4>1 · Mapa</h4><p>Haz clic en cualquier zona desbloqueada para hablar con su NPC. Las zonas bloqueadas aparecen grises.</p></div>
+      <div class="tut-card"><div class="ti">🔍</div><h4>2 · Exploración</h4><p>Antes del desafío, haz clic en cada pista de la escena. Algunas son evidencia, otras son distractores. Necesitas un mínimo para avanzar.</p></div>
+      <div class="tut-card"><div class="ti">🎯</div><h4>3 · Desafío doble</h4><p>Cada misión tiene dos etapas. Resuelve la primera (campo) y luego la segunda (analítica) para completarla.</p></div>
+      <div class="tut-card"><div class="ti">🎒</div><h4>4 · Inventario</h4><p>Combina dos objetos arrastrándolos a la mesa. Ciertas combinaciones desbloquean nuevas zonas.</p></div>
+      <div class="tut-card"><div class="ti">💡</div><h4>5 · Pistas LEO-7</h4><p>Si te atascas, pide ayuda a LEO-7 (cuesta evidencia). Después de 2 errores, la pista cuesta menos.</p></div>
+      <div class="tut-card"><div class="ti">📊</div><h4>6 · Indicadores</h4><p>Tu desempeño se mide en evidencia, confianza pública y riesgo. Apuntan al ranking final.</p></div>
+    </div>
+    <button class="btn" onclick="launchGame()">Entrar a Lumina City</button>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <div class="topbar">
+    <div class="brand">🏥 Hospital Lumina · Código Cero V6</div>
+    <div class="agent">AGENTE: <b id="agentName">—</b></div>
+    <div class="clock" id="clock">DÍA 1 · 08:15</div>
+    <div class="session-timer" id="sessionTimer">⏱ 00:00</div>
+    <button class="iconbtn" onclick="openHelp()" title="Ayuda y glosario">?</button>
+    <button class="iconbtn" onclick="confirmReset()" title="Reiniciar partida">↺</button>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" onclick="switchPanel('sala',this)">🗺 Sala</button>
+    <button class="tab" id="tabInv" onclick="switchPanel('inventario',this)">🎒 Inventario <span class="dot"></span></button>
+    <button class="tab" id="tabEv" onclick="switchPanel('evidencias',this)">🗂 Evidencias <span class="dot"></span></button>
+    <button class="tab" onclick="switchPanel('misiones',this)">🎯 Misiones</button>
+    <button class="tab" onclick="switchPanel('informe',this)">🔒 Informe</button>
+  </nav>
+  <div class="wrap panel active" id="panel-sala">
+    <aside class="side">
+      <div class="card hud">
+        <div class="hud-top">
+          <div class="hud-pic" id="hudPic">?</div>
+          <div>
+            <div class="hud-k">Misión activa</div>
+            <div class="hud-title" id="hudTitle">Esperando objetivo</div>
+            <div class="hud-npc" id="hudNpc">NPC: —</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="hud-row"><b>Objetivo</b><span id="hudObj">Explora el mapa.</span></div>
+          <div class="hud-row"><b>Recompensa</b><span id="hudReward">—</span></div>
+          <div class="hud-row"><b>Estado</b><span id="hudState">Sistema listo</span></div>
+          <div style="margin-top:6px"><div class="hud-k">Progreso global</div><div class="progress-bar"><span id="globalProgress"></span></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head">Nivel de alerta <span id="alertTag">AMARILLO</span></div>
+        <div class="body">
+          <div class="alert" id="alertLevel">AMARILLO</div>
+          <p class="txt" id="alertDesc" style="text-align:center">Aumento localizado de casos.</p>
+          <div class="meter"><span id="riskMeter"></span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head">Indicadores</div>
+        <div class="body">
+          <div class="stat-grid">
+            <div class="stat"><small>Casos nuevos</small><strong id="newCases" class="yellow">7</strong></div>
+            <div class="stat"><small>Casos totales</small><strong id="totalCases" class="cyan">12</strong></div>
+            <div class="stat"><small>Expuestos</small><strong id="exposed" class="purple">48</strong></div>
+            <div class="stat"><small>Zonas</small><strong id="zonesAffected" class="red">2</strong></div>
+            <div class="stat"><small>Evidencia</small><strong id="evidence" class="cyan">20%</strong></div>
+            <div class="stat"><small>Confianza</small><strong id="trust" class="good">80%</strong></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <div class="card">
+        <div class="head">Mapa de Lumina City <span>Haz clic para hablar con NPC</span></div>
+        <div class="body" style="padding:0">
+          <div class="city" id="cityMap">
+            <div class="road r1"></div>
+            <div class="road r2"></div>
+            <div class="road r3"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <aside class="right">
+      <div class="card">
+        <div class="head">Código de crisis</div>
+        <div class="body">
+          <p class="txt">Fragmentos recuperados:</p>
+          <div id="fragments" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+          <p class="txt" style="margin-top:8px;font-size:12px;color:var(--muted)">Cada misión principal libera un fragmento. Recupéralos todos para acceder al Comité.</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="head">Bitácora</div>
+        <div class="body"><div class="log" id="log"></div></div>
+      </div>
+    </aside>
+  </div>
+  <div class="wrap panel" id="panel-inventario" style="grid-template-columns:1fr 1fr">
+    <div class="card">
+      <div class="head">Inventario <span>arrastra o toca objetos</span></div>
+      <div class="body"><div class="inventory" id="inventory"></div></div>
+    </div>
+    <div class="card">
+      <div class="head">Mesa de combinación <span>2 objetos</span></div>
+      <div class="body">
+        <p class="txt">Arrastra dos objetos desbloqueados a las ranuras. También puedes tocar un objeto y luego tocar una ranura.</p>
+        <div class="combine">
+          <div class="slots">
+            <div class="slot" id="comboA" data-slot="A" ondragover="allowDropCombo(event)" ondrop="dropCombo(event,this)" onclick="dropPickedCombo(this)">Ranura A</div>
+            <div class="slot" id="comboB" data-slot="B" ondragover="allowDropCombo(event)" ondrop="dropCombo(event,this)" onclick="dropPickedCombo(this)">Ranura B</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="combineItems()">Combinar</button><button class="btn secondary" onclick="clearCombo()">Limpiar</button></div>
+        </div>
+        <div id="comboHint" class="txt" style="margin-top:12px;color:var(--yellow)">Pistas de combinación: registros médicos + escolares · muestra biológica + análisis · datos de campo + datos clínicos · borrador + medio de difusión · curva temporal + datos de movilidad.</div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap panel" id="panel-evidencias" style="grid-template-columns:1fr">
+    <div class="card">
+      <div class="head">Archivo de evidencias <span id="evidenceCount">0/8</span></div>
+      <div class="body"><div class="evidence-grid" id="evidenceGrid"></div></div>
+    </div>
+  </div>
+  <div class="wrap panel" id="panel-misiones" style="grid-template-columns:1fr">
+    <div class="card">
+      <div class="head">Misiones del protocolo</div>
+      <div class="body"><div class="mission-list" id="missionList"></div></div>
+    </div>
+  </div>
+  <div class="wrap panel" id="panel-informe" style="grid-template-columns:1fr">
+    <div class="card">
+      <div class="head">Terminal de informe epidemiológico <span id="reportStatus">Bloqueado</span></div>
+      <div class="body" id="reportBody"></div>
+    </div>
+  </div>
+</section>
+
+<section id="final" class="screen center">
+  <div class="grid"></div><div class="orb o1"></div>
+  <div class="final-card">
+    <div class="badge">Código Cero · Resultado</div>
+    <div class="final-rank" id="rank">A</div>
+    <div class="final-title" id="finalTitle">Brote contenido</div>
+    <p class="subtitle" id="finalMsg">El equipo logró interpretar la evidencia, combinar objetos y contener el evento sanitario.</p>
+    <div class="final-stats">
+      <div class="hero-cell"><strong id="fRisk">—</strong><span>riesgo</span></div>
+      <div class="hero-cell"><strong id="fTrust">—</strong><span>confianza</span></div>
+      <div class="hero-cell"><strong id="fEvidence">—</strong><span>evidencia</span></div>
+      <div class="hero-cell"><strong id="fHints">—</strong><span>pistas usadas</span></div>
+      <div class="hero-cell"><strong id="fTime">—</strong><span>tiempo total</span></div>
+    </div>
+    <h3 style="margin:14px 0 6px;color:var(--cyan);font-family:var(--mono);font-size:12px;letter-spacing:2px">Recap por misión</h3>
+    <div id="missionRecap" class="recap-grid"></div>
+    <br><button class="btn" onclick="location.reload()">Nueva partida</button>
+  </div>
+</section>
+
+<div class="modal" id="modal" onclick="if(event.target.id==='modal') closeModal()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div><div class="sheet-k" id="modalK">Zona</div><div class="sheet-title" id="modalTitle">Título</div></div>
+      <button class="x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="sheet-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="helpModal" onclick="if(event.target.id==='helpModal') closeHelp()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div><div class="sheet-k">Centro de ayuda</div><div class="sheet-title">Manual y Glosario</div></div>
+      <button class="x" onclick="closeHelp()">✕</button>
+    </div>
+    <div class="sheet-body" id="helpBody"></div>
+  </div>
+</div>
+
+<div class="reward" id="reward">
+  <div class="reward-box">
+    <div class="reward-type" id="rewardType">Misión nueva</div>
+    <img id="rewardImg" class="reward-img" alt="" onerror="this.style.display='none'">
+    <div class="reward-title" id="rewardTitle">Título</div>
+    <div class="reward-desc" id="rewardDesc">Descripción</div>
+    <button class="btn" style="margin-top:18px" onclick="closeReward()">Continuar</button>
+  </div>
+</div>
+
+<div class="popup" id="popup">
+  <div class="popup-type" id="popupType">LEO-7</div>
+  <div class="popup-title" id="popupTitle">—</div>
+  <div class="popup-text" id="popupText">—</div>
+</div>
+<div class="toast" id="toast">—</div>
+
+<script>
+// ============== STATE & CONSTANTS ==============
+const $=id=>document.getElementById(id);
+const $$=q=>document.querySelectorAll(q);
+const IMG='assets/';
+
+const S={
+  agent:'',timeIndex:0,
+  newCases:7,totalCases:12,exposed:48,zonesAffected:2,
+  evidence:20,trust:80,risk:42,
+  completed:[],unlockedZones:['hospital'],
+  tools:[],evidences:[],fragments:[],
+  classified:false,accepted:[],
+  activeMission:'triage',activeNpc:'rivas',
+  foundWords:[],cellSelection:[],cellPath:[],
+  clues:{},combo:[null,null],pickedItem:null,picked:null,uid:0,
+  reportUnlocked:false,
+  // V6 additions
+  subStage:{},      // mission -> {stage1:bool, stage2:bool}
+  attempts:{},      // challenge_id -> count
+  hintsUsed:0,
+  hintsByMission:{},
+  startTime:Date.now(),
+  factAnswers:{},
+  triageAssign:{},
+  inspectFound:{},
+  riskAssign:{},
+  missionRating:{},  // mission -> stars
+  wordGrids:{},
+  linkSelect:{},
+  actionSelect:{},
+  calcInputs:{},
+  currentStage:0
+};
+
+const times=['DÍA 1 · 08:15','DÍA 1 · 09:40','DÍA 1 · 11:30','DÍA 1 · 14:15','DÍA 1 · 16:30','DÍA 2 · 08:00','DÍA 2 · 11:00','DÍA 2 · 14:30','DÍA 2 · 17:45'];
+
+const NPC={
+  rivas:{name:'Dra. Emilia Rivas',role:'Jefa del Ala de Epidemiología',img:'assets/npc/dra_emilia_rivas.png'},
+  leo7:{name:'LEO-7',role:'IA del Sistema Centinela',img:'assets/npc/leo7_asistente.png'},
+  camila:{name:'Inspectora Camila Soto',role:'Colegio Altamira',img:'assets/npc/inspectora_camila_soto.png'},
+  ernesto:{name:'Don Ernesto Vega',role:'Feriante · Puesto de jugos',img:'assets/npc/don_ernesto_vega.png'},
+  mauricio:{name:'Mauricio Pérez',role:'TENS · Consultorio Municipal',img:'assets/npc/mauricio_perez_tens.png'},
+  paula:{name:'Paula Méndez',role:'Dirigenta vecinal',img:'assets/npc/paula_mendez_vecinal.png'},
+  nico:{name:'Nico Lara',role:'Comunicaciones Hospital Lumina',img:'assets/npc/nico_lara_comunicaciones.png'},
+  rodrigo:{name:'Rodrigo Salinas',role:'Oficial de movilidad',img:'assets/npc/rodrigo_salinas_terminal.png'}
+};
+
+// ============== ITEMS — fallback assets fixed ==============
+const items={
+  ficha:{name:'Ficha epidemiológica',img:'assets/objects/obj_ficha_epidemiologica.png',desc:'Registro clínico-epidemiológico inicial.'},
+  lista:{name:'Lista de ausentes',img:'assets/objects/obj_lista_ausentes.png',desc:'Registro escolar de ausencias y síntomas.'},
+  mapa_exp:{name:'Mapa de exposición',img:'assets/objects/obj_mapa_exposicion.png',desc:'Cruce entre ficha y lista escolar.'},
+  muestra:{name:'Muestra de agua',img:'assets/objects/obj_muestra_agua.png',desc:'Muestra sospechosa tomada en la feria.'},
+  kit:{name:'Kit de laboratorio',img:'assets/objects/obj_kit_laboratorio.png',desc:'Herramienta para analizar muestras.'},
+  resultado:{name:'Resultado preliminar',img:'assets/objects/obj_resultado_laboratorio.png',desc:'Informe preliminar de laboratorio.'},
+  // BUG FIX: planilla y comunicado tenían assets faltantes — usamos existentes
+  planilla:{name:'Planilla de consultas',img:'assets/objects/obj_lista_ausentes.png',desc:'Datos numéricos de consultas del consultorio.'},
+  curva:{name:'Curva inicial',img:'assets/objects/obj_curva_inicial.png',desc:'Evolución temporal de casos.'},
+  megafono:{name:'Megáfono comunitario',img:'assets/objects/obj_megafono.png',desc:'Herramienta de comunicación comunitaria.'},
+  borrador:{name:'Borrador de comunicado',img:'assets/objects/obj_borrador_comunicado.png',desc:'Texto base para comunicación pública.'},
+  comunicado:{name:'Comunicado oficial',img:'assets/objects/obj_megafono.png',desc:'Mensaje validado para la comunidad.'},
+  rutas:{name:'Registro de rutas',img:'assets/objects/obj_mapa_transmision.png',desc:'Datos de movilidad del terminal.'},
+  mapa_trans:{name:'Mapa de transmisión',img:'assets/objects/obj_mapa_transmision.png',desc:'Ruta extendida de transmisión y movilidad.'},
+  sello:{name:'Sello epidemiológico',img:'assets/objects/obj_sello_epidemiologico.png',desc:'Autoriza el informe final.'},
+  frag_b:{name:'Fragmento B',img:'assets/objects/obj_fragmento_b.png',desc:'Fragmento del código de crisis.'},
+  frag_r:{name:'Fragmento R',img:'assets/objects/obj_fragmento_r.png',desc:'Fragmento del código de crisis.'},
+  frag_o:{name:'Fragmento O',img:'assets/objects/obj_fragmento_o.png',desc:'Fragmento del código de crisis.'},
+  frag_t:{name:'Fragmento T',img:'assets/objects/obj_fragmento_t.png',desc:'Fragmento del código de crisis.'},
+  frag_e:{name:'Fragmento E',img:'assets/objects/obj_fragmento_e.png',desc:'Fragmento del código de crisis.'}
+};
+
+const zones=[
+  {id:'hospital',name:'Hospital Lumina',icon:'🏥',x:'z7',status:'Dra. Rivas',mission:'triage'},
+  {id:'colegio',name:'Colegio Altamira',icon:'🏫',x:'z1',status:'Camila Soto',mission:'colegio'},
+  {id:'feria',name:'Feria Central',icon:'🥗',x:'z4',status:'Don Ernesto',mission:'feria',hot:true},
+  {id:'consultorio',name:'Consultorio',icon:'🩺',x:'z6',status:'Mauricio',mission:'consultorio'},
+  {id:'plaza',name:'Plaza Los Aromos',icon:'🌳',x:'z2',status:'Paula',mission:'plaza'},
+  {id:'terminal',name:'Terminal',icon:'🚌',x:'z3',status:'Rodrigo',mission:'terminal'},
+  {id:'redes',name:'Redes Sociales',icon:'📱',x:'z5',status:'Nico Lara',mission:'redes'},
+  {id:'comite',name:'Comité de Crisis',icon:'⚖️',x:'z8',status:'Dra. Rivas',mission:'comite'}
+];
+
+const evidences={
+  triage:{type:'registro',title:'Patrón colectivo inicial',text:'12 consultas similares, 7 casos nuevos en 24 horas y dos zonas activas.',frag:'B'},
+  colegio:{type:'contactos',title:'Exposición escolar',text:'Estudiantes de cursos distintos mencionan Feria Central como exposición común.',frag:'R'},
+  consultorio:{type:'indicadores',title:'Panel estadístico',text:'Los casos nuevos aumentan en una ventana temporal breve. Tasa de incidencia calculada.',frag:'T'},
+  feria:{type:'muestra',title:'Agua sin rotular',text:'Bidones sin rotular y 9 de 12 casos vinculados al puesto de jugos.',frag:'O'},
+  plaza:{type:'comunidad',title:'Promoción y prevención',text:'La comunidad recibe medidas claras sin pánico.',frag:'E'},
+  terminal:{type:'movilidad',title:'Movilidad vigilada',text:'Hay riesgo de expansión, pero no casos confirmados fuera de la ciudad.'},
+  redes:{type:'comunicación',title:'Rumor controlado',text:'El comunicado oficial reduce pánico y aumenta confianza pública.'},
+  comite:{type:'cierre',title:'Clasificación oficial',text:'Evento clasificado como brote localizado con fuente común probable.'}
+};
+// ============== EXPLORATION CLUE DATA — expanded ==============
+const clueData={
+  triage:{min:4,title:'Sala de admisión · Hospital Lumina',brief:'Antes de tomar decisiones, recopila al menos 4 señales en la sala. Algunas pistas son claves; otras solo orientan.',
+    items:[
+      {id:'monitor',icon:'🖥️',title:'Monitor de admisión',text:'El sistema muestra 12 consultas con síntomas similares durante la mañana.',effect:{evidence:2}},
+      {id:'nota',icon:'🟨',title:'Nota amarilla',text:'"No mirar solo síntomas. Buscar patrón." La frase aparece junto al teclado de la Dra. Rivas.',effect:{evidence:2}},
+      {id:'reloj',icon:'⏱️',title:'Ventana temporal',text:'Siete casos se registraron dentro de las últimas 24 horas.',effect:{evidence:3}},
+      {id:'sintomas',icon:'🤢',title:'Hoja de síntomas',text:'Los tres síntomas más repetidos: vómitos, diarrea y fiebre baja.',effect:{evidence:2}},
+      {id:'cuaderno',icon:'📓',title:'Cuaderno de la Dra. Rivas',text:'"Salud individual ≠ salud pública. La diferencia se ve cuando hay PATRÓN."',effect:{evidence:2,trust:1}},
+      {id:'rumor',icon:'💬',title:'Comentario en sala',text:'Un familiar dice: "esto es como esa pandemia del 2020". No es evidencia válida.',effect:{trust:-1}}
+    ]},
+  colegio:{min:4,title:'Colegio Altamira · Sala de profesores',brief:'Camila no entrega la lista hasta que recopiles al menos 4 señales del entorno escolar.',
+    items:[
+      {id:'lista',icon:'📋',title:'Lista de ausentes',text:'Tres estudiantes aparecen marcados por síntomas gastrointestinales en cursos distintos.',effect:{evidence:2}},
+      {id:'vasos',icon:'🥤',title:'Bolsa con vasos',text:'En la sala de profesores hay vasos plásticos con logo de la Feria Central.',effect:{evidence:3}},
+      {id:'recreo',icon:'🕘',title:'Registro de recreo',text:'Los estudiantes afectados estuvieron en el mismo recreo largo del día anterior.',effect:{evidence:2}},
+      {id:'pizarra',icon:'🧩',title:'Pizarra de conceptos',text:'En la pizarra: "Incidencia, prevalencia, brote, promoción y prevención" aparecen incompletos.',effect:{evidence:1}},
+      {id:'casillero',icon:'🗄️',title:'Casillero abierto',text:'Boleta de pago de excursión: el curso visitó la Feria Central como actividad escolar.',effect:{evidence:3}},
+      {id:'enfermeria',icon:'🩹',title:'Cuaderno de enfermería',text:'Cinco consultas el mismo día por dolor abdominal — todas tras el almuerzo.',effect:{evidence:2}}
+    ]},
+  consultorio:{min:4,title:'Consultorio Municipal',brief:'Mauricio no libera la planilla hasta que revises al menos 4 elementos del consultorio.',
+    items:[
+      {id:'planilla',icon:'📄',title:'Planilla de consultas',text:'La columna "casos nuevos" aumenta durante las últimas 24 horas.',effect:{evidence:2}},
+      {id:'grafico',icon:'📈',title:'Gráfico incompleto',text:'La curva muestra aumento reciente, pero faltan términos clave para interpretarla.',effect:{evidence:2}},
+      {id:'triage_reg',icon:'🩺',title:'Registro de triage',text:'Los síntomas más repetidos: vómitos, fiebre y dolor abdominal. Pico el día 22.',effect:{evidence:2}},
+      {id:'postit',icon:'🟦',title:'Post-it de Mauricio',text:'"No confundir casos nuevos con casos totales. ¡Y siempre dividir por la población expuesta!"',effect:{evidence:2}},
+      {id:'libro',icon:'📚',title:'Libro de epidemiología',text:'Marcado en la página: TASA DE INCIDENCIA = (casos nuevos / población expuesta) × factor.',effect:{evidence:3}},
+      {id:'whiteboard',icon:'⬜',title:'Pizarra cuadriculada',text:'Aparecen los términos clave del estudio epidemiológico, escondidos entre letras.',effect:{evidence:1}}
+    ]},
+  feria:{min:4,title:'Feria Central · Puesto de jugos',brief:'Don Ernesto insiste en que no hay pruebas. Inspecciona el puesto antes de clasificar evidencia.',
+    items:[
+      {id:'bidon',icon:'🧴',title:'Bidón sin rotular',text:'El agua usada para los jugos no tiene etiqueta ni origen confirmado.',effect:{evidence:4,risk:-1}},
+      {id:'libreta',icon:'🧾',title:'Libreta de ventas',text:'Un pedido grande del Colegio Altamira aparece subrayado en rojo.',effect:{evidence:3}},
+      {id:'hielo',icon:'🧊',title:'Caja de hielo',text:'El hielo está derretido y el contenedor abierto al sol.',effect:{evidence:2}},
+      {id:'vaso',icon:'🥤',title:'Vaso de jugo',text:'El mismo tipo de vaso aparece en la bolsa encontrada en el colegio.',effect:{evidence:3}},
+      {id:'cuchillos',icon:'🔪',title:'Tabla de corte',text:'La tabla muestra restos de fruta — pero el lavado entre preparaciones es dudoso.',effect:{evidence:2}},
+      {id:'fechas',icon:'📅',title:'Calendario',text:'Las ventas de jugo aumentaron 40% la semana pasada — coincide con el inicio de los casos.',effect:{evidence:3}},
+      {id:'rumor2',icon:'🗣️',title:'Comentario de pasillo',text:'"Dicen que el hospital oculta una pandemia". No es evidencia, pero afecta confianza.',effect:{trust:-1}}
+    ]},
+  plaza:{min:3,title:'Plaza Los Aromos',brief:'La comunidad necesita orientación. Revisa qué está ocurriendo antes de clasificar acciones.',
+    items:[
+      {id:'vecinos',icon:'👥',title:'Vecinos preocupados',text:'Varias familias piden medidas concretas, no solo llamados generales al cuidado.',effect:{trust:1}},
+      {id:'afiche',icon:'🪧',title:'Afiche comunitario',text:'El afiche mezcla consejos útiles con información incompleta.',effect:{evidence:2}},
+      {id:'megafono',icon:'📣',title:'Megáfono de Paula',text:'Paula puede ayudar a difundir información clara si el mensaje es responsable.',effect:{trust:2}},
+      {id:'cuaderno_v',icon:'📓',title:'Cuaderno vecinal',text:'Aparecen preguntas sobre prevención y promoción de la salud.',effect:{evidence:2}},
+      {id:'olla_comun',icon:'🍲',title:'Olla común',text:'La directiva menciona que el almuerzo comunitario fue cancelado por miedo.',effect:{trust:-1}}
+    ]},
+  terminal:{min:4,title:'Terminal de buses',brief:'Rodrigo tiene registros pero debes distinguir "riesgo de expansión" de "expansión confirmada".',
+    items:[
+      {id:'rutas',icon:'🚌',title:'Registro de rutas',text:'Once personas expuestas viajaron a comunas cercanas en las últimas 48h.',effect:{evidence:2}},
+      {id:'pantalla',icon:'📺',title:'Pantalla de salidas',text:'Hay movilidad, pero no reportes confirmados fuera de la ciudad.',effect:{evidence:3}},
+      {id:'boleto',icon:'🎫',title:'Boleto encontrado',text:'Un pasajero compró jugo en la feria antes de viajar, pero aún no presenta síntomas.',effect:{evidence:2}},
+      {id:'aviso',icon:'⚠️',title:'Aviso de Rodrigo',text:'"Riesgo de expansión no significa epidemia."',effect:{evidence:2}},
+      {id:'mapa_buses',icon:'🗺️',title:'Mapa de rutas',text:'Tres rutas pasan a menos de 200m del puesto de la feria.',effect:{evidence:2}}
+    ]},
+  redes:{min:4,title:'Redes Sociales · Sala de comunicaciones',brief:'Nico no puede publicar cualquier cosa. Revisa el ruido digital antes de construir el comunicado.',
+    items:[
+      {id:'viral',icon:'📱',title:'Publicación viral',text:'Un post asegura falsamente que "Hospital Lumina confirmó pandemia". 12k compartidos.',effect:{trust:-2}},
+      {id:'dato',icon:'🔍',title:'Dato verificable',text:'Varios comentarios mencionan compra de jugos en la feria — coincide con la investigación.',effect:{evidence:2}},
+      {id:'borrador',icon:'📝',title:'Borrador incompleto',text:'Faltan tres partes: qué sabemos, qué se investiga y qué debe hacer la comunidad.',effect:{evidence:2}},
+      {id:'comentarios',icon:'💬',title:'Panel de comentarios',text:'El miedo aumenta cuando no hay información oficial clara.',effect:{trust:-1}},
+      {id:'influencer',icon:'🎙️',title:'Live de influencer',text:'Un influencer dice "yo recomiendo X medicamento". Información sin respaldo.',effect:{trust:-2}},
+      {id:'medio',icon:'📰',title:'Medio local',text:'El medio local pide información oficial — está dispuesto a publicar comunicado verificado.',effect:{trust:2}}
+    ]},
+  comite:{min:3,title:'Comité de Crisis · Sala de decisiones',brief:'Antes de abrir el informe, revisa la consola, las carpetas y el sello bloqueado.',
+    items:[
+      {id:'consola',icon:'⌨️',title:'Consola de código',text:'La terminal pide el código de 5 letras construido con los fragmentos recuperados.',effect:{evidence:2}},
+      {id:'carpetas',icon:'🗂️',title:'Cuatro carpetas',text:'Caso aislado, brote, epidemia y pandemia. Solo una clasificación corresponde a la evidencia.',effect:{evidence:2}},
+      {id:'sello_lock',icon:'⚖️',title:'Sello bloqueado',text:'El sello epidemiológico se libera solo si clasificas correctamente.',effect:{evidence:1}},
+      {id:'protocolo',icon:'📑',title:'Protocolo OMS',text:'Definiciones formales: brote = aumento localizado en lugar y tiempo definidos.',effect:{evidence:2}}
+    ]}
+};
+// ============== MISSIONS — DOUBLE-STAGE V6 ==============
+const missions={
+  triage:{num:'01',title:'Activar vigilancia epidemiológica',npc:'rivas',
+    objective:'Reconocer si existe un patrón de salud pública.',
+    reward:'Ficha + fragmento B',
+    intro:['Agente, tenemos síntomas parecidos en varias personas. Si miramos cada caso por separado, veremos pacientes. Si miramos el patrón, veremos salud pública.','LEO-7 registra 7 casos nuevos en 24 horas. Inicien vigilancia antes de que el evento avance.','Esta misión tiene DOS etapas: primero clasifica el evento, luego ordena el triage de los pacientes.'],
+    ambient:'El panel de admisión parpadea. Una nota amarilla dice: "No mirar solo síntomas. Buscar patrón".',
+    stages:[
+      {type:'choice',title:'Etapa 1 · Interpretación inicial',
+        narr:'Decide cómo interpretar el patrón.',
+        data:[['Pacientes con síntomas similares','12'],['Casos nuevos en 24 horas','7'],['Zonas con reportes','2'],['Personas posiblemente expuestas','48']],
+        question:'¿Cuál es la mejor interpretación inicial?',
+        options:[
+          ['Es solo salud individual; cada persona se trata por separado.',false,'Ignoraste el patrón colectivo: la cantidad y proximidad temporal indican algo más.',{risk:8,trust:-3}],
+          ['Es un posible problema de salud pública: hay varios casos en una población, lugar y tiempo definidos.',true,'Correcto. La vigilancia comienza al reconocer patrones, no esperando confirmación.',{evidence:10,risk:-4}],
+          ['Es una pandemia porque cualquier aumento de casos lo es.',false,'Pandemia implica expansión internacional sostenida. Aún no estamos ahí.',{trust:-10,risk:4}],
+          ['No se puede analizar hasta conocer el agente exacto.',false,'La vigilancia empieza ANTES de tener todo confirmado. Por eso es vigilancia.',{risk:5}]
+        ],
+        hint:'Piensa: ¿qué tienen en común los casos? Lugar, tiempo y población definidos = vigilancia activada.'
+      },
+      {type:'triage_sort',title:'Etapa 2 · Triage de pacientes',
+        narr:'Cinco pacientes recién llegados. Asigna cada uno al color de prioridad correcto. ROJO = atención inmediata · AMARILLO = atención prioritaria · VERDE = puede esperar.',
+        patients:[
+          {id:'p1',name:'Patricia, 42 años','sym':'Vómitos persistentes, deshidratación severa, presión baja','correct':'rojo'},
+          {id:'p2',name:'Luis, 16 años','sym':'Vómitos intermitentes, fiebre 38.2°, hidratado','correct':'amarillo'},
+          {id:'p3',name:'Carmen, 71 años','sym':'Diarrea aguda, confusión, antecedente cardíaco','correct':'rojo'},
+          {id:'p4',name:'Diego, 9 años','sym':'Una deposición blanda hace 6h, alimentándose normal','correct':'verde'},
+          {id:'p5',name:'Andrea, 28 años','sym':'Náuseas leves, sin vómito, asintomática hace 2h','correct':'verde'}
+        ],
+        hint:'Revisa señales de gravedad: deshidratación severa, signos vitales alterados o edades extremas con comorbilidades = ROJO.'
+      }
+    ],
+    complete:{items:['ficha','frag_b'],fragments:['B'],unlockZones:['colegio','consultorio'],next:'colegio'}
+  },
+  colegio:{num:'02',title:'Ordenar el lenguaje de la investigación',npc:'camila',
+    objective:'Dominar conceptos clave e identificar exposición común.',
+    reward:'Lista de ausentes + fragmento R',
+    intro:['Gracias por venir. Tres estudiantes faltaron con síntomas parecidos.','No comparten curso, pero todos mencionaron la Feria Central. Antes de avanzar, ordenemos conceptos básicos.','Después de los conceptos, ayúdame a identificar qué estudiantes comparten exposición.'],
+    ambient:'En la sala de profesores queda una pizarra con conceptos medio borrados y una carpeta de asistencia.',
+    stages:[
+      {type:'matching',title:'Etapa 1 · Conceptos epidemiológicos',
+        narr:'Arrastra cada definición al concepto correcto. Hay 7 conceptos.',
+        pairs:[
+          ['Incidencia','Casos nuevos en un periodo determinado'],
+          ['Prevalencia','Total de casos existentes en un momento'],
+          ['Brote','Aumento de casos en lugar y tiempo específicos'],
+          ['Prevención','Medidas para evitar la enfermedad o reducir consecuencias'],
+          ['Promoción','Acciones para mejorar calidad de vida y hábitos saludables'],
+          ['Tasa de ataque','Proporción de expuestos que enferman'],
+          ['Vigilancia','Recolección continua de datos para detectar eventos sanitarios']
+        ],
+        hint:'Pista LEO-7: Incidencia mide CASOS NUEVOS. Prevalencia mide CASOS TOTALES en un momento.'
+      },
+      {type:'identify_link',title:'Etapa 2 · Cadena de exposición',
+        narr:'De estos 6 estudiantes, marca los 4 que comparten una exposición probable a la fuente sospechosa.',
+        students:[
+          {id:'s1',name:'Sofía, 1°A','data':'Compró jugo en feria el día 22. Síntomas el 23.','correct':true},
+          {id:'s2',name:'Mateo, 2°B','data':'No fue a la feria. Practica deporte, asintomático.','correct':false},
+          {id:'s3',name:'Camila, 3°A','data':'Asistió a la excursión escolar a feria el día 22.','correct':true},
+          {id:'s4',name:'Felipe, 4°C','data':'Almuerza en casa siempre. Sin contacto con feria.','correct':false},
+          {id:'s5',name:'Antonia, 1°B','data':'Trajo jugo de la feria al colegio el día 22.','correct':true},
+          {id:'s6',name:'Tomás, 2°A','data':'Compartió jugo con compañeros el día 22.','correct':true}
+        ],
+        hint:'La exposición común es el jugo de la feria. Marca a quienes tuvieron contacto con esa fuente.'
+      }
+    ],
+    complete:{items:['lista','frag_r'],fragments:['R'],next:'consultorio'}
+  },
+  consultorio:{num:'03',title:'Leer el panel estadístico',npc:'mauricio',
+    objective:'Distinguir indicadores y calcular incidencia.',
+    reward:'Planilla + fragmento T',
+    intro:['Llevamos toda la mañana registrando consultas. Lo importante no es solo cuántos hay, sino cuántos aparecieron en las últimas horas.','Si confunden casos nuevos con casos totales, el análisis se cae.','Primero encuentra los términos clave en la pizarra. Luego calcula la tasa de incidencia.'],
+    ambient:'El computador del consultorio bloquea la exportación hasta completar una sopa de términos.',
+    stages:[
+      {type:'wordhunt',title:'Etapa 1 · Glosario oculto',
+        narr:'En la pizarra cuadriculada hay 8 términos epidemiológicos. Pueden estar en horizontal, vertical o diagonal, en cualquier dirección. Haz clic en la primera letra y luego en la última.',
+        words:['BROTE','SALUD','RIESGO','INCIDENCIA','PREVENCION','PROMOCION','VIGILANCIA','TASA'],
+        hint:'Pista LEO-7: las palabras pueden ir en 8 direcciones. INCIDENCIA es larga (10 letras) y suele estar en diagonal o vertical.'
+      },
+      {type:'incidence_calc',title:'Etapa 2 · Cálculo de incidencia',
+        narr:'Calcula la tasa de incidencia con los datos siguientes.',
+        data:[['Casos nuevos en 24 horas','7'],['Población expuesta','48'],['Factor multiplicador','100']],
+        formula:'Tasa = (casos nuevos / población expuesta) × 100',
+        correct:14.6, // 7/48*100 = 14.583
+        tolerance:0.5,
+        hint:'Pista LEO-7: 7 dividido entre 48, multiplicado por 100. Redondea a un decimal.'
+      }
+    ],
+    complete:{items:['planilla','frag_t'],fragments:['T'],next:'feria'}
+  },
+  feria:{num:'04',title:'Separar evidencia de ruido',npc:'ernesto',
+    objective:'Clasificar pistas e inspeccionar el puesto.',
+    reward:'Muestra + kit + fragmento O',
+    intro:['Yo vendo jugos todos los días. Ayer sí hubo un pedido grande del colegio, eso es verdad.','Ese bidón es agua, nomás. Si van a revisar, revisen todo, no solo lo que se ve feo.','Primero clasifica las afirmaciones. Después inspecciona el puesto buscando evidencia física.'],
+    ambient:'Vasos apilados, hielo derretido y un bidón sin rotular aparecen junto a una libreta de ventas.',
+    stages:[
+      {type:'classifier',title:'Etapa 1 · Clasificar afirmaciones',
+        narr:'Arrastra cada tarjeta a su categoría: evidencia útil, distractor, rumor o dato insuficiente.',
+        cards:[
+          ['9 de 12 pacientes compraron jugo en la Feria Central','util'],
+          ['Todos los pacientes usaban zapatillas blancas','distractor'],
+          ['"Dicen que el hospital oculta una pandemia"','rumor'],
+          ['Síntomas aparecen 8 a 12 horas después del consumo','util'],
+          ['Una persona tuvo dolor de cabeza sin otros síntomas','insuficiente'],
+          ['El bidón de agua no tiene rótulo ni origen','util'],
+          ['Una vecina dice "esto pasó por el karma del barrio"','rumor'],
+          ['Un cliente prefiere el jugo de naranja al de mango','distractor']
+        ],
+        hint:'Pista LEO-7: "rumor" usa palabras como "dicen", "se cree". "Distractor" no aporta información sanitaria. "Insuficiente" carece de datos para concluir.'
+      },
+      {type:'scene_inspect',title:'Etapa 2 · Inspección del puesto',
+        narr:'Inspecciona el puesto haciendo clic en las áreas sospechosas. Encuentra al menos 4 evidencias físicas.',
+        hotspots:[
+          {id:'h1',x:15,y:20,icon:'🧴',label:'Bidón sin rótulo',desc:'Agua sin trazabilidad — evidencia útil.'},
+          {id:'h2',x:35,y:55,icon:'🧊',label:'Hielo expuesto',desc:'Hielo derretido al sol — riesgo de contaminación.'},
+          {id:'h3',x:60,y:30,icon:'🥤',label:'Vasos sin tapa',desc:'Mismo logo que en colegio — coincide con cadena.'},
+          {id:'h4',x:80,y:65,icon:'🔪',label:'Tabla sin lavar',desc:'Restos de fruta y mango cortado — higiene deficiente.'},
+          {id:'h5',x:25,y:75,icon:'📒',label:'Libreta de ventas',desc:'Pedido grande del colegio el día 22 — coincide.'},
+          {id:'h6',x:70,y:15,icon:'🚰',label:'Llave de agua',desc:'Conectada a un grifo improvisado — origen no oficial.'}
+        ],
+        minFind:4,
+        hint:'Pista LEO-7: explora todas las esquinas del puesto. Las pistas están repartidas por toda la imagen.'
+      }
+    ],
+    complete:{items:['muestra','kit','frag_o'],fragments:['O'],next:'plaza'}
+  },
+  plaza:{num:'05',title:'Proteger sin alarmar',npc:'paula',
+    objective:'Diferenciar promoción y prevención + elegir mensaje correcto.',
+    reward:'Megáfono + fragmento E',
+    intro:['La gente está asustada. Necesitamos información, pero sin sembrar pánico.','No basta con decir "cuídense". La comunidad necesita acciones claras.','Primero clasifica acciones. Después elige el mensaje exacto que daré por el megáfono.'],
+    ambient:'En la plaza, una mesa comunitaria tiene afiches, un megáfono y vecinos preocupados.',
+    stages:[
+      {type:'promo',title:'Etapa 1 · Promoción vs Prevención',
+        narr:'Arrastra cada acción a promoción o prevención.',
+        cards:[
+          ['Lavar manos y superficies antes de manipular alimentos','prevencion'],
+          ['Evitar consumir jugos de origen no confirmado mientras dure la investigación','prevencion'],
+          ['Campaña educativa sobre manipulación segura de alimentos','promocion'],
+          ['Taller comunitario sobre hábitos saludables','promocion'],
+          ['Retiro temporal del producto sospechoso','prevencion'],
+          ['Programa escolar sobre higiene','promocion'],
+          ['Recomendación de consultar ante síntomas','prevencion'],
+          ['Feria de salud comunitaria mensual','promocion']
+        ],
+        hint:'Pista LEO-7: PREVENCIÓN evita el daño concreto AHORA. PROMOCIÓN mejora hábitos a LARGO PLAZO.'
+      },
+      {type:'message_choice',title:'Etapa 2 · Mensaje por megáfono',
+        narr:'Paula pregunta qué decir. Elige el mensaje más responsable.',
+        options:[
+          ['¡Hay una epidemia y estamos todos en peligro! Cierren todo.',false,'Crea pánico sin evidencia. Aumenta riesgo y baja confianza.',{trust:-15,risk:10}],
+          ['Tranquilos, no es nada. Sigan tomando jugos como siempre.',false,'Negar evidencia preliminar pone en riesgo a más personas.',{trust:-8,risk:8}],
+          ['Estamos investigando un aumento de casos. Eviten el jugo de la feria mientras analizamos. Si tienen vómitos, consulten.',true,'Mensaje responsable: claro, sin pánico, con acción concreta.',{trust:14,evidence:6,risk:-6}],
+          ['Es culpa del feriante, hay que cerrarle el puesto inmediatamente.',false,'Atacar a la persona antes de confirmar evidencia es injusto y poco ético.',{trust:-10,risk:5}]
+        ],
+        hint:'Pista LEO-7: el mensaje correcto reconoce el problema, evita pánico, da una acción y abre vía de consulta.'
+      }
+    ],
+    complete:{items:['megafono','frag_e'],fragments:['E'],unlockZones:['terminal'],next:'terminal'}
+  },
+  terminal:{num:'06',title:'Reconstruir la ruta invisible',npc:'rodrigo',
+    objective:'Ordenar la cadena de transmisión + evaluar riesgo.',
+    reward:'Registro de rutas',
+    intro:['Tengo registros de salida, pero ningún caso confirmado fuera de la ciudad.','Una cosa es riesgo de expansión. Otra cosa es epidemia. Ordenen la ruta.','Después evalúa el nivel de riesgo según factores reales.'],
+    ambient:'Los paneles de salida muestran comunas cercanas. Algunos expuestos viajaron, pero no hay casos confirmados fuera de la ciudad.',
+    stages:[
+      {type:'route',title:'Etapa 1 · Cadena de transmisión',
+        narr:'Arrastra las etapas al orden correcto. Hay 2 etapas distractoras que NO van.',
+        steps:['Agua sin rotular','Preparación de jugos','Consumo en Feria Central','Síntomas 8-12 horas después','Consulta en Hospital Lumina'],
+        distractors:['Vacunación masiva','Cuarentena nacional'],
+        hint:'Pista LEO-7: empieza por la fuente del agente (agua), termina en la consulta médica. Las distractoras no aplican aquí.'
+      },
+      {type:'risk_assess',title:'Etapa 2 · Evaluación de riesgo',
+        narr:'Marca cada factor según aumenta o reduce el riesgo de expansión.',
+        factors:[
+          {id:'r1',text:'11 expuestos viajaron a comunas cercanas','correct':'sube'},
+          {id:'r2',text:'Comunicado oficial publicado a tiempo','correct':'baja'},
+          {id:'r3',text:'No hay casos confirmados fuera de la ciudad','correct':'baja'},
+          {id:'r4',text:'Producto sospechoso aún en venta','correct':'sube'},
+          {id:'r5',text:'Hospital Lumina con capacidad disponible','correct':'baja'},
+          {id:'r6',text:'Rumor viral en redes sin desmentir','correct':'sube'}
+        ],
+        hint:'Pista LEO-7: lo que aumenta exposición o desinformación → SUBE. Lo que las controla → BAJA.'
+      }
+    ],
+    complete:{items:['rutas'],next:'redes'}
+  },
+  redes:{num:'07',title:'Contener el rumor',npc:'nico',
+    objective:'Verificar publicaciones y construir comunicado oficial.',
+    reward:'Borrador de comunicado',
+    intro:['Tenemos un problema. La palabra "pandemia" ya está circulando.','Primero verifica las publicaciones que estoy viendo. Después construye el comunicado en tres partes claras.'],
+    ambient:'La pantalla se llena de publicaciones contradictorias. El rumor corre más rápido que los datos.',
+    stages:[
+      {type:'fact_check',title:'Etapa 1 · Fact-check',
+        narr:'Marca cada publicación como Verdadero, Falso o No verificable según la evidencia que tienes.',
+        posts:[
+          {id:'f1',source:'@RumorBoom',text:'"Hospital Lumina confirmó pandemia oficialmente."','correct':'falso'},
+          {id:'f2',source:'Vecino del barrio',text:'"Hubo un pedido grande de jugo del colegio Altamira."','correct':'verdadero'},
+          {id:'f3',source:'@DrTotal',text:'"El medicamento X cura cualquier infección gastrointestinal en 2h."','correct':'falso'},
+          {id:'f4',source:'Diario local',text:'"Las consultas por síntomas similares aumentaron en 24h."','correct':'verdadero'},
+          {id:'f5',source:'Publicación viral',text:'"Cerraron toda la ciudad por orden del gobierno."','correct':'falso'},
+          {id:'f6',source:'Anónimo',text:'"Conozco a alguien que enfermó tras tomar el jugo."','correct':'no_verificable'}
+        ],
+        hint:'Pista LEO-7: VERDADERO requiere coincidencia con tus datos. FALSO contradice evidencia. NO_VERIFICABLE: testimonios sin respaldo o anónimos.'
+      },
+      {type:'comm',title:'Etapa 2 · Comunicado oficial',
+        narr:'Arrastra cada frase a su sección. Algunas frases son trampa: NO van en el comunicado.',
+        cards:[
+          ['Se investiga un aumento localizado de síntomas gastrointestinales.','sabemos'],
+          ['La posible fuente común está siendo analizada por el equipo sanitario.','investiga'],
+          ['Evite consumir alimentos o bebidas de origen no confirmado y mantenga higiene de manos.','accion'],
+          ['Estamos frente a una pandemia confirmada.','mal'],
+          ['Las personas enfermas son responsables del problema.','mal'],
+          ['Hay 7 casos nuevos en 24 horas vinculados a la Feria Central.','sabemos'],
+          ['Análisis de muestras del agua del puesto en proceso.','investiga'],
+          ['Si presenta vómitos o diarrea, consulte en Hospital Lumina.','accion']
+        ],
+        hint:'Pista LEO-7: SABEMOS = datos confirmados. INVESTIGA = procesos abiertos. ACCIÓN = qué hacer concreto. Las frases agresivas o falsas NO van.'
+      }
+    ],
+    complete:{items:['borrador'],next:'comite'}
+  },
+  comite:{num:'08',title:'Comité de Crisis',npc:'rivas',
+    objective:'Ingresar código BROTE, clasificar y recomendar acciones.',
+    reward:'Sello epidemiológico + informe final',
+    intro:['La puerta del comité se abre solo con evidencia. No con miedo, no con rumores.','Si recuperaron todos los fragmentos y combinaron lo necesario, ya pueden decidir.','Tres etapas: código, clasificación y recomendación de acciones oficiales.'],
+    ambient:'La consola del comité espera el código de crisis y la clasificación oficial.',
+    stages:[
+      {type:'comite',title:'Etapa 1 · Código + clasificación',
+        narr:'Ingresa el código de crisis y clasifica el evento.',
+        hint:'Pista LEO-7: el código son las 5 letras de los fragmentos: B, R, O, T, E. La clasificación es BROTE: caso múltiple en lugar y tiempo definidos con fuente común probable.'
+      },
+      {type:'action_recommend',title:'Etapa 2 · Recomendaciones oficiales',
+        narr:'Selecciona las 3 acciones más adecuadas para el cierre del informe.',
+        actions:[
+          {id:'a1',text:'Retiro temporal del producto sospechoso de la feria','correct':true},
+          {id:'a2',text:'Cuarentena obligatoria de toda la ciudad','correct':false},
+          {id:'a3',text:'Análisis de muestras de agua y trazabilidad','correct':true},
+          {id:'a4',text:'Cierre permanente del Hospital Lumina','correct':false},
+          {id:'a5',text:'Comunicado oficial unificado y vigilancia activa','correct':true},
+          {id:'a6',text:'Identificación pública del feriante para escarmiento','correct':false}
+        ],
+        needed:3,
+        hint:'Pista LEO-7: las 3 correctas son medidas SANITARIAS PROPORCIONALES. Las incorrectas son excesivas o injustas.'
+      }
+    ],
+    complete:{items:['sello'],next:'comite'}
+  }
+};
+
+const comboRules={
+  'ficha+lista':{result:'mapa_exp',msg:'Ficha + lista = mapa de exposición. Feria Central desbloqueada.',unlockZones:['feria']},
+  'mapa_exp+planilla':{result:'curva',msg:'Mapa + planilla = curva inicial. Plaza desbloqueada.',unlockZones:['plaza']},
+  'kit+muestra':{result:'resultado',msg:'Muestra + kit = resultado preliminar. Redes Sociales desbloqueadas.',unlockZones:['redes']},
+  'borrador+megafono':{result:'comunicado',msg:'Borrador + megáfono = comunicado oficial validado.',effects:{trust:10,risk:-4}},
+  'curva+rutas':{result:'mapa_trans',msg:'Curva + rutas = mapa de transmisión extendido.',effects:{evidence:8,risk:-4}}
+};
+// ============== BOOT & NAVIGATION ==============
+function boot(){
+  show('loading');
+  const lines=[...$$('#loadLines span')];
+  let i=0;
+  function step(){
+    if(i>0){lines[i-1].classList.remove('active');lines[i-1].classList.add('done');lines[i-1].textContent=lines[i-1].textContent.replace('[ ]','[✓]')}
+    if(i<lines.length){lines[i].classList.add('active');$('loadBar').style.width=((i+1)/lines.length*100)+'%';i++;setTimeout(step,420)}
+    else setTimeout(()=>show('brief'),450)
+  }
+  step();
+}
+function startLoading(){
+  S.agent=$('agentInput').value.trim().toUpperCase()||'AGENTE';
+  $('agentName').textContent=S.agent;
+  boot();
+}
+$('agentInput').addEventListener('input',e=>$('startBtn').disabled=!e.target.value.trim());
+function show(id){$$('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active')}
+function launchGame(){
+  S.startTime=Date.now();
+  startSessionTimer();
+  renderAll();
+  show('game');
+  reward('MISIÓN PRINCIPAL','assets/npc/dra_emilia_rivas.png','Activar vigilancia epidemiológica','Habla con la Dra. Rivas en Hospital Lumina para iniciar la primera misión.');
+  pop('LEO-7','Sistema activo','Explora el mapa, acepta misiones, recopila pistas y combina objetos. Si te atascas, pídeme una pista.');
+}
+
+// ============== SESSION TIMER ==============
+let _timerHandle=null;
+function startSessionTimer(){
+  if(_timerHandle)clearInterval(_timerHandle);
+  _timerHandle=setInterval(()=>{
+    const sec=Math.floor((Date.now()-S.startTime)/1000);
+    const m=String(Math.floor(sec/60)).padStart(2,'0');
+    const s=String(sec%60).padStart(2,'0');
+    const t=$('sessionTimer');
+    if(t)t.textContent='⏱ '+m+':'+s;
+  },1000);
+}
+function elapsedString(){
+  const sec=Math.floor((Date.now()-S.startTime)/1000);
+  const m=String(Math.floor(sec/60)).padStart(2,'0');
+  const s=String(sec%60).padStart(2,'0');
+  return m+':'+s;
+}
+
+// ============== RENDER ALL ==============
+function renderAll(){renderMap();renderStats();renderHUD();renderInventory();renderFragments();renderLog();renderEvidence();renderMissionList();renderReport();renderProgress();checkUnlocks()}
+
+function renderMap(){
+  const map=$('cityMap');
+  map.querySelectorAll('.zone').forEach(z=>z.remove());
+  zones.forEach(z=>{
+    const unlocked=S.unlockedZones.includes(z.id),done=S.completed.includes(z.mission);
+    const isActive=S.activeMission===z.mission&&!done&&unlocked;
+    let el=document.createElement('div');
+    el.className=`zone ${z.x} ${!unlocked?'locked':''} ${done?'done':''} ${z.hot&&unlocked&&!done?'hot':''} ${isActive?'active':''}`;
+    el.onclick=()=>unlocked?openDialogue(z.mission):toast('Zona bloqueada. Revisa misiones y combinaciones.');
+    el.innerHTML=`<div class="zone-icon">${z.icon}</div><div class="zone-name">${z.name}</div><div class="zone-meta">${done?'Misión completada':unlocked?'NPC disponible':'Bloqueado'}</div><div class="zone-status">${done?'✓ RESUELTO':z.status}</div>`;
+    map.appendChild(el);
+  });
+}
+
+function renderStats(){
+  ['newCases','totalCases','exposed','zonesAffected'].forEach(k=>$(k).textContent=S[k]);
+  $('evidence').textContent=clamp(S.evidence)+'%';
+  $('trust').textContent=clamp(S.trust)+'%';
+  $('clock').textContent=times[Math.min(S.timeIndex,times.length-1)];
+  let risk=clamp(S.risk),level='VERDE',color='var(--green)',desc='Situación controlada. Mantener vigilancia.';
+  if(risk>=75){level='ROJO';color='var(--red)';desc='Riesgo alto de expansión y crisis comunicacional.'}
+  else if(risk>=55){level='NARANJA';color='var(--orange)';desc='Riesgo moderado-alto.'}
+  else if(risk>=35){level='AMARILLO';color='var(--yellow)';desc='Aumento localizado de casos. Vigilancia activa.'}
+  $('riskMeter').style.width=risk+'%';$('riskMeter').style.background=color;
+  $('alertLevel').textContent=level;$('alertLevel').style.color=color;
+  $('alertTag').textContent=level;$('alertDesc').textContent=desc;
+}
+
+function renderHUD(){
+  const m=missions[S.activeMission],n=NPC[S.activeNpc||m.npc];
+  $('hudPic').innerHTML=`<img src="${n.img}" onerror="this.style.display='none'">`;
+  $('hudTitle').textContent=m.title;
+  $('hudNpc').textContent='NPC: '+n.name;
+  $('hudObj').textContent=m.objective;
+  $('hudReward').textContent=m.reward;
+  let st='En progreso';
+  if(S.completed.includes(S.activeMission))st='Completada';
+  else if(S.subStage[S.activeMission]?.stage1)st='Etapa 2 pendiente';
+  $('hudState').textContent=st;
+}
+
+function renderProgress(){
+  const total=Object.keys(missions).length;
+  const done=S.completed.length;
+  const pct=Math.round(done/total*100);
+  const pb=$('globalProgress');
+  if(pb)pb.style.width=pct+'%';
+}
+
+function renderInventory(){
+  const ids=Object.keys(items);
+  $('inventory').innerHTML=ids.map(id=>{
+    const it=items[id],un=S.tools.includes(id);
+    return `<div class="tool ${un?'unlocked':'locked'}" ${un?`draggable="true" data-item="${id}" ondragstart="dragItem(event,this)" onclick="pickItem('${id}')"`:''}><img src="${it.img}" onerror="this.src='assets/objects/obj_sello_epidemiologico.png'"><div><div class="tool-name">${it.name}</div><div class="tool-desc">${it.desc}</div><div class="tool-tag">${un?'DISPONIBLE · arrastrable':'BLOQUEADO'}</div></div></div>`;
+  }).join('');
+}
+
+function renderFragments(){
+  $('fragments').innerHTML='BROTE'.split('').map(l=>`<span class="fragment" style="opacity:${S.fragments.includes(l)?1:.25}">${S.fragments.includes(l)?l:'?'}</span>`).join('');
+}
+
+function renderLog(){
+  let entries=[['warn','08:15','Sistema centinela detecta aumento de consultas.'],...S.completed.map((m,i)=>['good',times[Math.min(i+1,times.length-1)],`Misión completada: ${missions[m].title}.`])];
+  $('log').innerHTML=entries.slice(-10).reverse().map(e=>`<div class="log-item ${e[0]}"><b>${e[1]}</b><br>${e[2]}</div>`).join('');
+}
+
+function renderEvidence(){
+  const ids=Object.keys(evidences);
+  $('evidenceCount').textContent=`${S.evidences.length}/${ids.length}`;
+  $('evidenceGrid').innerHTML=ids.map(id=>{
+    let e=evidences[id],un=S.evidences.includes(id);
+    return `<div class="e-card ${un?'':'locked'}"><div class="cyan" style="font-family:var(--mono);font-size:9px;text-transform:uppercase">${un?e.type:'bloqueado'}</div><h3>${un?e.title:'Evidencia no recuperada'}</h3><p>${un?e.text:'Completa misiones y combina objetos para revelar esta pieza.'}</p>${un&&e.frag?`<span class="fragment">${e.frag}</span>`:''}</div>`;
+  }).join('');
+}
+
+function renderMissionList(){
+  $('missionList').innerHTML=Object.entries(missions).map(([id,m])=>{
+    let z=zones.find(z=>z.mission===id),un=z?S.unlockedZones.includes(z.id):true,done=S.completed.includes(id);
+    let isActive=S.activeMission===id&&!done&&un;
+    let stage=S.subStage[id];
+    let stageInfo='';
+    if(stage&&stage.stage1&&!stage.stage2)stageInfo=' · Etapa 2 pendiente';
+    else if(stage&&stage.stage1&&stage.stage2)stageInfo=' · Ambas etapas ✓';
+    return `<div class="mission-row ${done?'done':''} ${!un?'locked':''} ${isActive?'active':''}"><div class="mission-num">${m.num}</div><div><div class="mission-title">${m.title}</div><div class="mission-desc">NPC: ${NPC[m.npc].name} · ${m.objective}${stageInfo}</div></div><div style="font-family:var(--mono);font-size:9px;color:var(--yellow)">${done?'✓ COMPLETA':un?'DISPONIBLE':'BLOQUEADA'}</div></div>`;
+  }).join('');
+}
+
+function renderReport(){
+  const reqs=[
+    ['Completar 8 misiones',S.completed.length>=8],
+    ['Evidencia ≥ 80%',S.evidence>=80],
+    ['Código BROTE recuperado',S.fragments.join('')==='BROTE'||(S.fragments.includes('B')&&S.fragments.includes('R')&&S.fragments.includes('O')&&S.fragments.includes('T')&&S.fragments.includes('E'))],
+    ['Comunicado oficial creado',S.tools.includes('comunicado')],
+    ['Mapa de transmisión creado',S.tools.includes('mapa_trans')],
+    ['Sello epidemiológico obtenido',S.tools.includes('sello')]
+  ];
+  let ready=reqs.every(r=>r[1]);
+  S.reportUnlocked=ready;
+  $('reportStatus').textContent=ready?'Desbloqueado':'Bloqueado';
+  $('reportStatus').style.color=ready?'var(--green)':'var(--yellow)';
+  if(!ready){
+    $('reportBody').innerHTML=`<p class="txt">El informe final está bloqueado. Completa misiones y combinaciones.</p>${reqs.map(r=>`<div class="req ${r[1]?'ok':''}">${r[1]?'✓':'□'} ${r[0]}</div>`).join('')}`;
+    return;
+  }
+  $('reportBody').innerHTML=`<p class="txt"><b class="good">Terminal desbloqueado.</b> Responde en tu cuaderno y luego en el Google Form de cierre.</p>${[
+    '¿Por qué este evento es un problema de salud pública y no individual?',
+    '¿Qué indicadores fueron los más relevantes para clasificarlo?',
+    '¿Cuál fue el factor de riesgo principal identificado?',
+    '¿Qué vía de transmisión parece más probable según la evidencia?',
+    '¿Por qué corresponde a brote y no a epidemia o pandemia?',
+    '¿Qué medidas de prevención y promoción aplicarías para evitar repetición?'
+  ].map(q=>`<div class="report-q"><label>${q}</label><textarea placeholder="Escribe tu respuesta aquí..."></textarea></div>`).join('')}<button class="btn" onclick="finishGame()">Emitir informe epidemiológico</button>`;
+}
+
+// ============== DIALOGUE & MISSION FLOW ==============
+function openDialogue(id){
+  let m=missions[id];
+  if(S.completed.includes(id)){dialogue(id,true);return}
+  if(id==='comite'&&(!S.tools.includes('comunicado')||!S.tools.includes('mapa_trans')||S.fragments.length<5)){
+    toast('Comité bloqueado: requiere todos los fragmentos, comunicado y mapa de transmisión.');
+    return;
+  }
+  // If mid-mission (stage 1 done, stage 2 pending), resume at stage 2
+  if(S.subStage[id]&&S.subStage[id].stage1&&!S.subStage[id].stage2){
+    S.activeMission=id;S.activeNpc=m.npc;renderHUD();
+    runStage(id,1);
+    return;
+  }
+  S.activeMission=id;S.activeNpc=m.npc;renderHUD();
+  dialogue(id,false);
+}
+
+function dialogue(id,done){
+  let m=missions[id],n=NPC[m.npc],txt=done?('Misión ya completada. '+(evidences[id]?.text||'')):m.intro.join('\n\n');
+  $('modalK').textContent=m.title;
+  $('modalTitle').textContent=n.name;
+  $('modalBody').innerHTML=`<div class="dialogue"><div class="npc-card"><div class="npc-portrait"><img src="${n.img}" onerror="this.style.display='none';this.parentElement.innerHTML='<div style=\\'font-size:80px\\'>👤</div>'"></div><div class="npc-info"><div class="npc-name">${n.name}</div><div class="npc-role">${n.role}</div></div></div><div class="dialogue-panel"><div class="dialogue-text">${txt}</div><div class="brief"><h3>${m.title}</h3><div class="brief-grid"><b>Objetivo</b><span>${m.objective}</span><b>Recompensa</b><span>${m.reward}</span><b>Etapas</b><span>${m.stages?m.stages.length:1} reto(s)</span></div></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${done?'<button class="btn" onclick="closeModal()">Continuar</button>':`<button class="btn" onclick="startMission('${id}')">Aceptar misión</button><button class="btn secondary" onclick="closeModal()">Volver</button>`}</div></div></div>`;
+  $('modal').classList.add('open');
+}
+
+function startMission(id){
+  if(!S.accepted.includes(id))S.accepted.push(id);
+  reward('MISIÓN NUEVA',NPC[missions[id].npc].img,missions[id].title,`Primero explora la zona. Recompensa: ${missions[id].reward}`);
+  exploreMission(id);
+}
+
+function exploreMission(id){
+  let m=missions[id],c=clueData[id];
+  if(!c){runStage(id,0);return}
+  S.activeMission=id;S.activeNpc=m.npc;renderHUD();
+  $('modalK').textContent=m.title;
+  $('modalTitle').textContent=c.title;
+  let found=(S.clues[id]||[]);
+  let need=c.min||c.items.length;
+  let body=`<div class="explore-wrap"><div class="explore-brief"><h3>${c.title}</h3><p class="txt">${c.brief}</p><div class="explore-progress" id="clueProgress">Pistas recuperadas: ${found.length}/${need}</div><div class="mini-alert" id="clueHint">Haz clic en los objetos/pistas. Algunas entregan evidencia, otras solo afectan confianza o son rumores.</div></div><div class="clue-grid">${c.items.map(cl=>renderClue(id,cl)).join('')}</div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="openChallengeBtn" ${found.length>=need?'':'disabled'} onclick="runStage('${id}',0)">${found.length>=need?'Iniciar Etapa 1':`Recopila ${need-found.length} pista(s) más`}</button><button class="btn secondary" onclick="dialogue('${id}',false)">Volver al diálogo</button></div></div>`;
+  $('modalBody').innerHTML=body;
+  $('modal').classList.add('open');
+}
+
+function renderClue(id,cl){
+  let found=(S.clues[id]||[]).includes(cl.id);
+  return `<div class="clue-card ${found?'found':''}" onclick="collectClue('${id}','${cl.id}')"><div class="clue-icon">${cl.icon}</div><div class="clue-title">${cl.title}</div><div class="clue-text">${found?cl.text:'Haz clic para inspeccionar.'}</div><div class="clue-tag">${found?'✓ Pista recuperada':'Pendiente'}</div></div>`;
+}
+
+function collectClue(id,clueId){
+  let c=clueData[id];
+  if(!S.clues[id])S.clues[id]=[];
+  if(S.clues[id].includes(clueId)){toast('Esta pista ya fue recuperada.');return}
+  let cl=c.items.find(x=>x.id===clueId);
+  S.clues[id].push(clueId);
+  if(cl.effect)apply(cl.effect);
+  toast('Pista: '+cl.title);
+  exploreMission(id);
+  renderAll();
+}
+
+/* ============ RUNSTAGE DISPATCHER ============ */
+function runStage(id,stageIdx){
+  let m=missions[id];
+  if(!m.stages){toast('Error: misión sin etapas.');return}
+  let st=m.stages[stageIdx];
+  if(!st){complete(id);return}
+  S.currentStage=stageIdx;
+  S.activeMission=id;S.activeNpc=m.npc;renderHUD();
+  if(!S.attempts[id+'_'+stageIdx])S.attempts[id+'_'+stageIdx]=0;
+  let attempts=S.attempts[id+'_'+stageIdx];
+  let stagesDone=(S.subStage[id]||{});
+  let progress=`<div class="stage-tabs"><div class="stage-tab ${stageIdx===0?'active':stagesDone.stage1?'done':''}">Etapa 1${stagesDone.stage1?' ✓':''}</div><div class="stage-tab ${stageIdx===1?'active':stagesDone.stage2?'done':''}">Etapa 2${stagesDone.stage2?' ✓':''}</div></div>`;
+  let header=`<div class="ambient">${m.ambient||''}</div>${progress}<div class="narr"><b>${st.title}</b><br>${st.narr}</div>`;
+  if(st.data)header+=`<div class="data-box">${st.data.map(r=>`<div class="data-row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`;
+  let attemptsLine=attempts>0?`<div class="mini-alert" style="margin-bottom:8px">Intentos previos en esta etapa: ${attempts}</div>`:'';
+  let hintBtn=`<button class="hint-btn" onclick="requestHint('${id}',${stageIdx})">💡 Pedir pista a LEO-7 ${attempts>=2?'(–2 ev.)':'(–5 ev.)'}</button>`;
+  let body=header+attemptsLine+renderStage(id,stageIdx,st)+'<div id="feedback" class="feedback"></div><div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">'+hintBtn+'<button class="btn secondary" onclick="exploreMission(\''+id+'\')">Volver a explorar</button></div>';
+  $('modalK').textContent=m.title+' · Etapa '+(stageIdx+1);
+  $('modalTitle').textContent=st.title;
+  $('modalBody').innerHTML=body;
+  $('modal').classList.add('open');
+}
+
+function renderStage(id,idx,st){
+  switch(st.type){
+    case 'choice':case 'message_choice':return renderChoiceStage(id,idx,st);
+    case 'matching':return renderMatchingStage(id,idx,st);
+    case 'classifier':return renderClassifierStage(id,idx,st);
+    case 'promo':return renderClassifierStage(id,idx,st,true);
+    case 'route':return renderRouteStage(id,idx,st);
+    case 'comm':return renderCommStage(id,idx,st);
+    case 'wordhunt':return renderWordHunt(id,idx,st);
+    case 'comite':return renderComite(id,idx,st);
+    case 'triage_sort':return renderTriageSort(id,idx,st);
+    case 'identify_link':return renderIdentifyLink(id,idx,st);
+    case 'incidence_calc':return renderIncidenceCalc(id,idx,st);
+    case 'scene_inspect':return renderSceneInspect(id,idx,st);
+    case 'risk_assess':return renderRiskAssess(id,idx,st);
+    case 'fact_check':return renderFactCheck(id,idx,st);
+    case 'action_recommend':return renderActionRecommend(id,idx,st);
+    default:return '<p class="txt">Tipo de reto no reconocido: '+st.type+'</p>';
+  }
+}
+
+/* ============ CHALLENGE: CHOICE ============ */
+function renderChoiceStage(id,idx,st){
+  return `<div class="decision">${st.question}</div><div class="options">${st.options.map((o,i)=>`<button class="opt" onclick="answerChoiceStage('${id}',${idx},${i},this)"><span class="letter">${'ABCD'[i]}</span><span>${o[0]}</span></button>`).join('')}</div>`;
+}
+function answerChoiceStage(id,idx,i,btn){
+  let st=missions[id].stages[idx],o=st.options[i],good=o[1];
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  btn.classList.add(good?'correct':'wrong');
+  apply(o[3]||{});
+  showFeedback(good,o[2]);
+  if(good)passStage(id,idx);
+  else{S.attempts[id+'_'+idx]++;setTimeout(()=>document.querySelectorAll('.opt').forEach(b=>b.disabled=false),1500)}
+}
+
+/* ============ CHALLENGE: MATCHING ============ */
+function renderMatchingStage(id,idx,st){
+  let defs=st.pairs.map(p=>p[1]).sort(()=>Math.random()-.5);
+  return `<div class="decision">Arrastra cada definición al concepto correcto.</div><div class="drag-area"><div class="bank" id="bank"><div class="drop-title">Definiciones</div>${defs.map(d=>dragCard('match',d,d)).join('')}</div><div class="zones-drop">${st.pairs.map(p=>`<div class="drop" data-group="match" data-one="1" data-answer="${esc(p[1])}" ondragover="allowDrop(event)" ondrop="dropDrag(event,this)" onclick="dropPickedDrag(this)"><div class="drop-title">${p[0]}</div></div>`).join('')}</div></div><button class="btn" onclick="checkMatchStage('${id}',${idx})">Validar pareados</button>`;
+}
+function checkMatchStage(id,idx){
+  let ok=[...document.querySelectorAll('.drop[data-answer]')].every(z=>{let c=z.querySelector('.drag-card');return c&&c.dataset.value===z.dataset.answer});
+  showFeedback(ok,ok?'Pareados correctos. Vocabulario clínico ordenado.':'Hay definiciones mal ubicadas. Revisa y vuelve a validar.');
+  if(ok)passStage(id,idx);else{S.attempts[id+'_'+idx]++;apply({risk:4})}
+}
+
+/* ============ CHALLENGE: CLASSIFIER / PROMO ============ */
+function renderClassifierStage(id,idx,st,promo=false){
+  let labels=promo?{prevencion:'Prevención',promocion:'Promoción'}:{util:'Evidencia útil',distractor:'Distractor',rumor:'Rumor',insuficiente:'Dato insuficiente'};
+  return `<div class="decision">Arrastra cada tarjeta a su categoría.</div><div class="drag-area"><div class="bank" id="bank"><div class="drop-title">Tarjetas</div>${st.cards.map(c=>dragCard('class',c[1],c[0])).join('')}</div><div class="zones-drop">${Object.keys(labels).map(k=>`<div class="drop" data-group="class" data-cat="${k}" ondragover="allowDrop(event)" ondrop="dropDrag(event,this)" onclick="dropPickedDrag(this)"><div class="drop-title">${labels[k]}</div></div>`).join('')}</div></div><button class="btn" onclick="checkClassStage('${id}',${idx})">Validar clasificación</button>`;
+}
+function checkClassStage(id,idx){
+  let ok=[...document.querySelectorAll('.drop[data-cat]')].every(z=>[...z.querySelectorAll('.drag-card')].every(c=>c.dataset.value===z.dataset.cat))&&document.querySelectorAll('#bank .drag-card').length===0;
+  showFeedback(ok,ok?'Clasificación correcta.':'Aún hay tarjetas mal clasificadas o sin ubicar.');
+  if(ok)passStage(id,idx);else{S.attempts[id+'_'+idx]++;apply({risk:5,trust:-3})}
+}
+
+/* ============ CHALLENGE: ROUTE ============ */
+function renderRouteStage(id,idx,st){
+  let scrambled=[...st.steps].sort(()=>Math.random()-.5);
+  return `<div class="decision">Arrastra cada etapa al orden correcto. ${st.distractors?'Cuidado: hay etapas falsas que no deben ubicarse.':''}</div><div class="drag-area"><div class="bank" id="bank"><div class="drop-title">Etapas</div>${scrambled.map(s=>dragCard('route',s,s)).join('')}${(st.distractors||[]).map(s=>dragCard('route',s,s)).join('')}</div><div class="route-slots">${st.steps.map((s,i)=>`<div class="slotrow"><div class="slotnum">${i+1}</div><div class="drop" data-group="route" data-one="1" data-answer="${esc(s)}" ondragover="allowDrop(event)" ondrop="dropDrag(event,this)" onclick="dropPickedDrag(this)"><div class="drop-title">Paso ${i+1}</div></div></div>`).join('')}</div></div><button class="btn" onclick="checkRouteStage('${id}',${idx})">Validar ruta</button>`;
+}
+function checkRouteStage(id,idx){
+  let ok=[...document.querySelectorAll('.drop[data-answer]')].every(z=>{let c=z.querySelector('.drag-card');return c&&c.dataset.value===z.dataset.answer});
+  showFeedback(ok,ok?'Ruta reconstruida.':'La ruta no calza. Revisa orden y descarta los distractores.');
+  if(ok)passStage(id,idx);else{S.attempts[id+'_'+idx]++;apply({risk:5})}
+}
+
+/* ============ CHALLENGE: COMM ============ */
+function renderCommStage(id,idx,st){
+  let labels={sabemos:'Qué sabemos',investiga:'Qué se investiga',accion:'Qué debe hacer la comunidad'};
+  return `<div class="decision">Construye el comunicado: tres frases correctas (las marcadas como "mal" son distractores que no deben usarse).</div><div class="drag-area"><div class="bank" id="bank"><div class="drop-title">Frases disponibles</div>${st.cards.map(c=>dragCard('comm',c[1],c[0])).join('')}</div><div class="zones-drop">${Object.keys(labels).map(k=>`<div class="drop" data-group="comm" data-one="1" data-answer="${k}" ondragover="allowDrop(event)" ondrop="dropDrag(event,this)" onclick="dropPickedDrag(this)"><div class="drop-title">${labels[k]}</div></div>`).join('')}</div></div><button class="btn" onclick="checkCommStage('${id}',${idx})">Validar comunicado</button>`;
+}
+function checkCommStage(id,idx){
+  let ok=[...document.querySelectorAll('.drop[data-answer]')].every(z=>{let c=z.querySelector('.drag-card');return c&&c.dataset.value===z.dataset.answer});
+  showFeedback(ok,ok?'Comunicado claro y responsable.':'El comunicado mezcla frases peligrosas o mal ubicadas.');
+  if(ok)passStage(id,idx);else{S.attempts[id+'_'+idx]++;apply({trust:-10,risk:5})}
+}
+
+/* ============ CHALLENGE: WORDHUNT (REWRITE) ============ */
+function renderWordHunt(id,idx,st){
+  if(!S.wordGrids[id+'_'+idx]){
+    S.wordGrids[id+'_'+idx]=generateWordGrid(st.words,12);
+  }
+  let g=S.wordGrids[id+'_'+idx];
+  let foundKey='found_'+id+'_'+idx;
+  if(!S[foundKey])S[foundKey]=[];
+  let foundCells=new Set();
+  S[foundKey].forEach(w=>{let p=g.placements[w];if(p)p.cells.forEach(c=>foundCells.add(c[0]+'_'+c[1]))});
+  let html=`<div class="decision">Sopa de letras: haz clic en la PRIMERA letra y luego en la ÚLTIMA letra de la palabra. Funciona en 8 direcciones.</div><div class="word-grid playable" id="wordGrid_${idx}">`;
+  for(let r=0;r<12;r++)for(let c=0;c<12;c++){
+    let cls='cell';
+    if(foundCells.has(r+'_'+c))cls+=' ok';
+    if(S.cellSelection[0]&&S.cellSelection[0][0]===r&&S.cellSelection[0][1]===c)cls+=' sel';
+    html+=`<div class="${cls}" id="cell_${r}_${c}" onclick="selectWHCell('${id}',${idx},${r},${c})">${g.grid[r][c]}</div>`;
+  }
+  html+=`</div><div class="word-bank-status">${st.words.map(w=>`<span class="word-chip ${S[foundKey].includes(w)?'found':''}">${S[foundKey].includes(w)?'✓':'□'} ${w}</span>`).join('')}</div><div id="wordMsg" class="mini-alert" style="margin-top:10px">${S.cellSelection[0]?'Primera letra fijada en ('+S.cellSelection[0][0]+','+S.cellSelection[0][1]+'). Haz clic en la última letra.':'Haz clic en la primera letra de una palabra.'}</div><div class="word-actions"><button class="btn secondary" onclick="resetWHSel('${id}',${idx})">Limpiar selección</button><button class="btn" onclick="checkWHStage('${id}',${idx})" ${S[foundKey].length===st.words.length?'':'disabled'}>Validar sopa</button></div>`;
+  return html;
+}
+
+function generateWordGrid(words,size){
+  let grid=Array.from({length:size},()=>Array(size).fill(''));
+  let placements={};
+  let dirs=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
+  let sortedWords=[...words].sort((a,b)=>b.length-a.length);
+  for(let w of sortedWords){
+    let placed=false,tries=0;
+    while(!placed && tries<300){
+      tries++;
+      let d=dirs[Math.floor(Math.random()*dirs.length)];
+      let r=Math.floor(Math.random()*size),c=Math.floor(Math.random()*size);
+      let er=r+d[0]*(w.length-1),ec=c+d[1]*(w.length-1);
+      if(er<0||er>=size||ec<0||ec>=size)continue;
+      let ok=true,cells=[];
+      for(let i=0;i<w.length;i++){
+        let nr=r+d[0]*i,nc=c+d[1]*i;
+        if(grid[nr][nc]!=='' && grid[nr][nc]!==w[i]){ok=false;break}
+        cells.push([nr,nc]);
+      }
+      if(!ok)continue;
+      cells.forEach((p,i)=>{grid[p[0]][p[1]]=w[i]});
+      placements[w]={cells,dir:d};
+      placed=true;
+    }
+  }
+  let letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(grid[r][c]==='')grid[r][c]=letters[Math.floor(Math.random()*26)];
+  return {grid,placements};
+}
+
+function selectWHCell(id,idx,r,c){
+  if(!S.cellSelection[0]){
+    S.cellSelection=[[r,c]];
+    runStage(id,idx);
+    return;
+  }
+  let [r1,c1]=S.cellSelection[0];
+  let dr=r-r1,dc=c-c1;
+  if(dr===0&&dc===0){S.cellSelection=[];runStage(id,idx);return}
+  let len=Math.max(Math.abs(dr),Math.abs(dc));
+  if(Math.abs(dr)!==0&&Math.abs(dc)!==0&&Math.abs(dr)!==Math.abs(dc)){toast('La selección debe ser recta (horizontal, vertical o diagonal).');S.cellSelection=[];runStage(id,idx);return}
+  let stepR=dr===0?0:dr/Math.abs(dr),stepC=dc===0?0:dc/Math.abs(dc);
+  let g=S.wordGrids[id+'_'+idx],word='';
+  for(let i=0;i<=len;i++)word+=g.grid[r1+stepR*i][c1+stepC*i];
+  let st=missions[id].stages[idx];
+  let foundKey='found_'+id+'_'+idx;
+  let target=st.words.find(w=>w===word||w===word.split('').reverse().join(''));
+  if(target&&!S[foundKey].includes(target)){
+    S[foundKey].push(target);
+    let cells=[];for(let i=0;i<=len;i++)cells.push([r1+stepR*i,c1+stepC*i]);
+    g.placements[target]={cells,dir:[stepR,stepC]};
+    toast('¡Encontraste: '+target+'!');
+  }else if(target){
+    toast('Esa palabra ya estaba marcada.');
+  }else{
+    toast('No coincide con ninguna palabra. Intenta otra vez.');
+  }
+  S.cellSelection=[];
+  runStage(id,idx);
+}
+function resetWHSel(id,idx){S.cellSelection=[];runStage(id,idx)}
+function checkWHStage(id,idx){
+  let st=missions[id].stages[idx],foundKey='found_'+id+'_'+idx;
+  let ok=st.words.every(w=>S[foundKey].includes(w));
+  showFeedback(ok,ok?'¡Sopa completa! Vocabulario clave fijado.':'Aún faltan palabras.');
+  if(ok)passStage(id,idx);
+}
+
+/* ============ CHALLENGE: COMITÉ ============ */
+function renderComite(id,idx,st){
+  return `<div class="data-box"><p class="txt">Código BROTE recuperado: <b class="yellow">${S.fragments.join(' ')}</b></p><input id="codeInput" class="code-input" placeholder="BROTE" maxlength="8"></div><div class="decision">${st.question||'¿Cómo se clasifica el evento?'}</div><div class="options">${(st.options||[['Caso aislado','aislado'],['Brote localizado con fuente común probable','brote',true],['Epidemia','epidemia'],['Pandemia','pandemia']]).map((o,i)=>`<button class="opt" onclick="answerComiteStage('${id}',${idx},'${o[1]}',${o[2]?'true':'false'},this)"><span class="letter">${'ABCD'[i]}</span>${o[0]}</button>`).join('')}</div>`;
+}
+function answerComiteStage(id,idx,choice,ok,btn){
+  let code=($('codeInput').value||'').trim().toUpperCase();
+  if(code!=='BROTE')return showFeedback(false,'Código BROTE incorrecto. Revisa los fragmentos recuperados.');
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  btn.classList.add(ok?'correct':'wrong');
+  showFeedback(ok,ok?'Clasificación correcta: brote localizado con fuente común probable.':'Clasificación incorrecta. La evidencia apunta a brote, no a otros niveles.');
+  if(ok){S.classified=true;apply({evidence:10,trust:8,risk:-10});passStage(id,idx)}
+  else{S.attempts[id+'_'+idx]++;apply({trust:-6,risk:6})}
+}
+
+/* ============ CHALLENGE: TRIAGE_SORT ============ */
+function renderTriageSort(id,idx,st){
+  if(!S.triageAssign[id+'_'+idx])S.triageAssign[id+'_'+idx]={};
+  let assign=S.triageAssign[id+'_'+idx];
+  let cats={rojo:'🔴 ROJO · Emergencia',amarillo:'🟡 AMARILLO · Urgente',verde:'🟢 VERDE · Estable'};
+  return `<div class="decision">Asigna cada paciente a su categoría de triage según los signos.</div><div class="triage-board">${st.patients.map(p=>{let cur=assign[p.id]||'';return `<div class="patient-card"><div class="patient-name"><b>${p.name}</b></div><div class="patient-signs txt">${p.sym||p.signs||''}</div><div class="triage-options">${Object.keys(cats).map(k=>`<button class="triage-btn ${cur===k?'sel-'+k:''}" onclick="setTriage('${id}',${idx},'${p.id}','${k}')">${cats[k].split(' · ')[0]}</button>`).join('')}</div></div>`}).join('')}</div><button class="btn" onclick="checkTriageStage('${id}',${idx})">Validar triage</button>`;
+}
+function setTriage(id,idx,pid,cat){
+  S.triageAssign[id+'_'+idx][pid]=cat;
+  runStage(id,idx);
+}
+function checkTriageStage(id,idx){
+  let st=missions[id].stages[idx],a=S.triageAssign[id+'_'+idx]||{};
+  let ok=st.patients.every(p=>a[p.id]===p.correct);
+  let allSet=st.patients.every(p=>a[p.id]);
+  if(!allSet){showFeedback(false,'Falta categorizar pacientes.');return}
+  showFeedback(ok,ok?'Triage correcto. Todos los pacientes recibieron la prioridad adecuada.':'Hay errores de prioridad. Revisa los signos vitales: fiebre alta + alteración de conciencia es siempre prioridad alta.');
+  if(ok){apply({evidence:5,trust:5});passStage(id,idx)}
+  else{S.attempts[id+'_'+idx]++;apply({risk:5,trust:-3})}
+}
+
+/* ============ CHALLENGE: IDENTIFY_LINK ============ */
+function renderIdentifyLink(id,idx,st){
+  let key=id+'_'+idx;
+  if(!S.linkSelect)S.linkSelect={};
+  if(!S.linkSelect[key])S.linkSelect[key]=[];
+  let sel=S.linkSelect[key];
+  let list=st.persons||st.students||[];
+  return `<div class="decision">${st.question||'Marca SOLO los individuos con vínculo epidemiológico (misma exposición sospechosa).'}</div><div class="link-grid">${list.map(p=>{let s=sel.includes(p.id);let info=p.info||p.data||'';return `<div class="link-card ${s?'selected':''}" onclick="toggleLink('${id}',${idx},'${p.id}')"><b>${p.name}</b><div class="txt">${info}</div><div class="link-tag">${s?'✓ MARCADO':'Marcar'}</div></div>`}).join('')}</div><button class="btn" onclick="checkLinkStage('${id}',${idx})">Validar selección</button>`;
+}
+function toggleLink(id,idx,pid){
+  let key=id+'_'+idx;
+  let s=S.linkSelect[key];
+  let i=s.indexOf(pid);
+  if(i>=0)s.splice(i,1);else s.push(pid);
+  runStage(id,idx);
+}
+function checkLinkStage(id,idx){
+  let st=missions[id].stages[idx],sel=S.linkSelect[id+'_'+idx]||[];
+  let list=st.persons||st.students||[];
+  let correctSet=new Set(list.filter(p=>p.linked||p.correct===true).map(p=>p.id));
+  let selSet=new Set(sel);
+  let ok=correctSet.size===selSet.size&&[...correctSet].every(x=>selSet.has(x));
+  showFeedback(ok,ok?'Vínculo epidemiológico identificado: comparten exposición común.':'Aún hay errores. Busca a quienes compartan tiempo, lugar y consumo de la fuente sospechosa.');
+  if(ok){apply({evidence:6});passStage(id,idx)}
+  else{S.attempts[id+'_'+idx]++;apply({risk:4})}
+}
+
+/* ============ CHALLENGE: INCIDENCE_CALC ============ */
+function renderIncidenceCalc(id,idx,st){
+  let key=id+'_'+idx;
+  if(!S.calcInputs)S.calcInputs={};
+  if(!S.calcInputs[key])S.calcInputs[key]='';
+  let q=st.question||st.narr||'Calcula el indicador con los datos disponibles.';
+  let dataRows=st.data||[];
+  return `<div class="decision">${q}</div><div class="data-box">${dataRows.map(r=>`<div class="data-row"><span>${r[0]}</span><span><b>${r[1]}</b></span></div>`).join('')}</div><div class="calc-pad"><label class="txt">Fórmula: <b>${st.formula||''}</b></label><input type="number" step="any" id="calcIn_${idx}" value="${S.calcInputs[key]}" oninput="S.calcInputs['${key}']=this.value" placeholder="Resultado..." class="code-input"><div class="txt" style="margin-top:6px">Tolerancia: ±${st.tolerance||0.5}. Unidad esperada: ${st.unit||'porcentaje (%)'}</div></div><button class="btn" onclick="checkCalcStage('${id}',${idx})">Validar cálculo</button>`;
+}
+function checkCalcStage(id,idx){
+  let st=missions[id].stages[idx],val=parseFloat(S.calcInputs[id+'_'+idx]);
+  if(isNaN(val)){showFeedback(false,'Ingresa un número.');return}
+  let ans=st.answer!==undefined?st.answer:st.correct;
+  let tol=st.tolerance||0.5;
+  let ok=Math.abs(val-ans)<=tol;
+  showFeedback(ok,ok?`Cálculo correcto: ≈${ans}${st.unit==='casos'?'':'%'}. ${st.explain||''}`:`Resultado fuera de rango. Revisa la fórmula: ${st.formula}. ${st.hintCalc||''}`);
+  if(ok){apply({evidence:7});passStage(id,idx)}
+  else{S.attempts[id+'_'+idx]++;apply({risk:3})}
+}
+
+/* ============ CHALLENGE: SCENE_INSPECT ============ */
+function renderSceneInspect(id,idx,st){
+  let key=id+'_'+idx;
+  if(!S.inspectFound[key])S.inspectFound[key]=[];
+  let found=S.inspectFound[key];
+  let spots=st.spots||st.hotspots||[];
+  let minF=st.minFind||spots.length;
+  let html=`<div class="decision">${st.question||'Inspecciona la escena. Haz clic en los elementos sospechosos.'}</div><div class="scene-wrap" style="background:${st.bg||'linear-gradient(135deg,#1a2540,#0d1525)'}">`;
+  spots.forEach((sp)=>{
+    let f=found.includes(sp.id);
+    let lbl=sp.name||sp.label||'?';
+    let icon=sp.icon||(f?'✓':'?');
+    html+=`<div class="hotspot ${f?'found':''}" style="left:${sp.x}%;top:${sp.y}%" onclick="hitSpot('${id}',${idx},'${sp.id}')" title="${lbl}">${f?'✓':icon}</div>`;
+  });
+  html+=`<div class="scene-bg-text">${st.sceneText||'Escena bajo inspección · busca evidencia física'}</div>`;
+  html+=`</div><div class="inspect-list"><b>Elementos detectados (${found.length}/${minF}):</b><ul>${found.map(fid=>{let s=spots.find(x=>x.id===fid);let lbl=s.name||s.label||'';let det=s.detail||s.desc||'';return `<li><b>${lbl}:</b> ${det}</li>`}).join('')||'<li class="txt">Aún no detectas nada.</li>'}</ul></div><button class="btn" onclick="checkSceneStage('${id}',${idx})" ${found.length>=minF?'':'disabled'}>${found.length>=minF?'Cerrar inspección':'Encuentra '+(minF-found.length)+' más'}</button>`;
+  return html;
+}
+function hitSpot(id,idx,sid){
+  let key=id+'_'+idx;
+  if(!S.inspectFound[key])S.inspectFound[key]=[];
+  if(S.inspectFound[key].includes(sid)){toast('Ya inspeccionado.');return}
+  S.inspectFound[key].push(sid);
+  let st=missions[id].stages[idx];
+  let spots=st.spots||st.hotspots||[];
+  let sp=spots.find(x=>x.id===sid);
+  toast('Detectado: '+(sp.name||sp.label||''));
+  if(sp.effect)apply(sp.effect);
+  runStage(id,idx);
+}
+function checkSceneStage(id,idx){
+  let st=missions[id].stages[idx];
+  let spots=st.spots||st.hotspots||[];
+  let found=S.inspectFound[id+'_'+idx]||[];
+  let minF=st.minFind||spots.length;
+  let ok=found.length>=minF;
+  showFeedback(ok,ok?'Inspección completa. Datos clave registrados.':'Aún faltan elementos por inspeccionar.');
+  if(ok){apply({evidence:6});passStage(id,idx)}
+}
+
+/* ============ CHALLENGE: RISK_ASSESS ============ */
+function renderRiskAssess(id,idx,st){
+  let key=id+'_'+idx;
+  if(!S.riskAssign[key])S.riskAssign[key]={};
+  let a=S.riskAssign[key];
+  return `<div class="decision">Para cada factor, determina si SUBE o BAJA el riesgo de transmisión.</div><div class="risk-list">${st.factors.map(f=>{let cur=a[f.id]||'';return `<div class="risk-item"><div class="risk-text">${f.text}</div><div class="risk-buttons"><button class="risk-btn ${cur==='sube'?'sel-sube':''}" onclick="setRisk('${id}',${idx},'${f.id}','sube')">⬆ SUBE</button><button class="risk-btn ${cur==='baja'?'sel-baja':''}" onclick="setRisk('${id}',${idx},'${f.id}','baja')">⬇ BAJA</button></div></div>`}).join('')}</div><button class="btn" onclick="checkRiskStage('${id}',${idx})">Validar evaluación</button>`;
+}
+function setRisk(id,idx,fid,val){
+  S.riskAssign[id+'_'+idx][fid]=val;
+  runStage(id,idx);
+}
+function checkRiskStage(id,idx){
+  let st=missions[id].stages[idx],a=S.riskAssign[id+'_'+idx]||{};
+  let allSet=st.factors.every(f=>a[f.id]);
+  if(!allSet){showFeedback(false,'Falta clasificar factores.');return}
+  let ok=st.factors.every(f=>a[f.id]===f.correct);
+  showFeedback(ok,ok?'Evaluación correcta. Sabes distinguir factores protectores y de riesgo.':'Hay errores. Revisa: hacinamiento, mala higiene y desinformación SUBEN; lavado, vacunación y cuarentena BAJAN.');
+  if(ok){apply({evidence:6,trust:4});passStage(id,idx)}
+  else{S.attempts[id+'_'+idx]++;apply({risk:4})}
+}
+
+/* ============ CHALLENGE: FACT_CHECK ============ */
+function renderFactCheck(id,idx,st){
+  let key=id+'_'+idx;
+  if(!S.factAnswers[key])S.factAnswers[key]={};
+  let a=S.factAnswers[key];
+  let cats={verdadero:'✅ Verdadero',falso:'❌ Falso',no_verificable:'❓ No verificable'};
+  return `<div class="decision">Califica cada publicación: verdadera, falsa o no verificable.</div><div class="fact-list">${st.posts.map(p=>{let cur=a[p.id]||'';return `<div class="fact-card"><div class="fact-source">📱 ${p.source}</div><div class="fact-content">"${p.text}"</div><div class="fact-buttons">${Object.keys(cats).map(k=>`<button class="fact-btn ${cur===k?'sel-'+k:''}" onclick="setFact('${id}',${idx},'${p.id}','${k}')">${cats[k]}</button>`).join('')}</div></div>`}).join('')}</div><button class="btn" onclick="checkFactStage('${id}',${idx})">Validar verificación</button>`;
+}
+function setFact(id,idx,pid,val){
+  S.factAnswers[id+'_'+idx][pid]=val;
+  runStage(id,idx);
+}
+function checkFactStage(id,idx){
+  let st=missions[id].stages[idx],a=S.factAnswers[id+'_'+idx]||{};
+  let allSet=st.posts.every(p=>a[p.id]);
+  if(!allSet){showFeedback(false,'Falta clasificar publicaciones.');return}
+  let ok=st.posts.every(p=>a[p.id]===p.correct);
+  showFeedback(ok,ok?'Verificación correcta. Distinguiste hechos, mitos y datos sin respaldo.':'Hay errores. Recuerda: si no hay fuente o evidencia, es "no verificable", no "verdadero".');
+  if(ok){apply({evidence:6,trust:6});passStage(id,idx)}
+  else{S.attempts[id+'_'+idx]++;apply({trust:-5})}
+}
+
+/* ============ CHALLENGE: ACTION_RECOMMEND ============ */
+function renderActionRecommend(id,idx,st){
+  let key=id+'_'+idx;
+  if(!S.actionSelect)S.actionSelect={};
+  if(!S.actionSelect[key])S.actionSelect[key]=[];
+  let sel=S.actionSelect[key];
+  let needCount=st.correctCount||st.needed||st.actions.filter(a=>a.good||a.correct).length;
+  return `<div class="decision">${st.question||'Selecciona EXACTAMENTE las acciones recomendables ('+needCount+').'} Marcadas: ${sel.length}/${needCount}</div><div class="action-list">${st.actions.map(ac=>{let s=sel.includes(ac.id);return `<div class="action-item ${s?'sel':''}" onclick="toggleAction('${id}',${idx},'${ac.id}')"><div class="action-check">${s?'✓':'○'}</div><div class="action-text">${ac.text}</div></div>`}).join('')}</div><button class="btn" onclick="checkActionStage('${id}',${idx})">Validar recomendaciones</button>`;
+}
+function toggleAction(id,idx,aid){
+  let s=S.actionSelect[id+'_'+idx];
+  let i=s.indexOf(aid);
+  if(i>=0)s.splice(i,1);else s.push(aid);
+  runStage(id,idx);
+}
+function checkActionStage(id,idx){
+  let st=missions[id].stages[idx],sel=S.actionSelect[id+'_'+idx]||[];
+  let correctSet=new Set(st.actions.filter(a=>a.good===true||a.correct===true).map(a=>a.id));
+  let selSet=new Set(sel);
+  let ok=correctSet.size===selSet.size&&[...correctSet].every(x=>selSet.has(x));
+  showFeedback(ok,ok?'Plan de acción correcto. Medidas factibles y proporcionales.':'Hay acciones inadecuadas o faltan recomendaciones clave.');
+  if(ok){apply({evidence:6,trust:5,risk:-5});passStage(id,idx)}
+  else{S.attempts[id+'_'+idx]++;apply({risk:4})}
+}
+
+/* ============ STAGE / MISSION FLOW ============ */
+function passStage(id,idx){
+  if(!S.subStage[id])S.subStage[id]={};
+  if(idx===0){
+    S.subStage[id].stage1=true;
+    apply({evidence:4,trust:2});
+    setTimeout(()=>{
+      pop('ETAPA 1 COMPLETA','Avanzando a etapa 2','Preparando siguiente desafío...');
+      setTimeout(()=>runStage(id,1),1200);
+    },1500);
+  }else{
+    S.subStage[id].stage2=true;
+    setTimeout(()=>complete(id),1400);
+  }
+}
+
+function complete(id){
+  let m=missions[id];
+  if(!S.completed.includes(id)){
+    S.completed.push(id);
+    S.timeIndex=Math.min(times.length-1,S.timeIndex+1);
+    let attemptsTotal=(S.attempts[id+'_0']||0)+(S.attempts[id+'_1']||0);
+    let hintsTotal=S.hintsByMission[id]||0;
+    let score=3;
+    if(attemptsTotal>=3||hintsTotal>=2)score=2;
+    if(attemptsTotal>=6||hintsTotal>=4)score=1;
+    S.missionRating[id]=score;
+  }
+  if(evidences[id]&&!S.evidences.includes(id))S.evidences.push(id);
+  (m.complete.items||[]).forEach(addItem);
+  (m.complete.fragments||[]).forEach(addFragment);
+  (m.complete.unlockZones||[]).forEach(unlockZone);
+  S.activeMission=m.complete.next||id;
+  S.activeNpc=missions[S.activeMission]?.npc||m.npc;
+  apply({evidence:8,risk:-4,trust:3});
+  renderAll();
+  setTimeout(()=>dialogue(id,true),550);
+}
+
+/* ============ HINT SYSTEM ============ */
+function requestHint(id,idx){
+  let st=missions[id].stages[idx];
+  let attempts=S.attempts[id+'_'+idx]||0;
+  let cost=attempts>=2?2:5;
+  if(S.evidence<cost){toast('Evidencia insuficiente para pedir pista (necesitas '+cost+'%).');return}
+  apply({evidence:-cost});
+  S.hintsUsed++;
+  if(!S.hintsByMission[id])S.hintsByMission[id]=0;
+  S.hintsByMission[id]++;
+  let hint=st.hint||'LEO-7 no tiene pistas registradas para este reto. Vuelve a leer la narrativa y los datos.';
+  $('modal').classList.add('open');
+  let body=`<div class="hint-modal"><div class="hint-header">💡 LEO-7 · ASISTENCIA TÁCTICA</div><div class="hint-body">${hint}</div><div class="hint-cost">Costo: –${cost}% evidencia · Pistas usadas: ${S.hintsUsed}</div><button class="btn" onclick="runStage('${id}',${idx})">Volver al reto</button></div>`;
+  $('modalBody').innerHTML=body;
+  renderAll();
+}
+
+/* ============ HELPERS (port from V5) ============ */
+function dragCard(group,value,text){let uid='d'+(++S.uid);return `<div class="drag-card" id="${uid}" draggable="true" data-group="${group}" data-value="${esc(value)}" onclick="pickDrag(this)" ondragstart="dragStart(event,this)">${text}</div>`}
+function esc(s){return String(s).replaceAll('"','&quot;')}
+function dragStart(ev,el){ev.dataTransfer.setData('text/plain',el.id)}
+function allowDrop(ev){ev.preventDefault();ev.currentTarget.classList.add('over')}
+function pickDrag(el){document.querySelectorAll('.drag-card').forEach(c=>c.classList.remove('selected'));S.picked=el;el.classList.add('selected')}
+function dropPickedDrag(zone){if(S.picked)place(S.picked,zone)}
+function dropDrag(ev,zone){ev.preventDefault();zone.classList.remove('over');let id=ev.dataTransfer.getData('text/plain'),el=$(id);if(el)place(el,zone)}
+function place(el,zone){if(el.dataset.group!==zone.dataset.group)return toast('Esa tarjeta no corresponde a esta zona.');if(zone.dataset.one==='1'){let old=[...zone.children].find(c=>c.classList&&c.classList.contains('drag-card'));if(old)$('bank').appendChild(old)}zone.appendChild(el);el.classList.remove('selected');S.picked=null}
+
+function addItem(id){if(!S.tools.includes(id)&&items[id]){S.tools.push(id);reward('OBJETO OBTENIDO',items[id].img,items[id].name,items[id].desc)}}
+function addFragment(l){if(!S.fragments.includes(l)){S.fragments.push(l);if(items['frag_'+l.toLowerCase()])addItem('frag_'+l.toLowerCase())}}
+function unlockZone(id){if(!S.unlockedZones.includes(id)){S.unlockedZones.push(id);let z=zones.find(z=>z.id===id);if(z)reward('ZONA DESBLOQUEADA','assets/objects/obj_sello_epidemiologico.png',z.name,'Nueva zona disponible en Lumina City.')}}
+function checkUnlocks(){if(S.tools.includes('mapa_exp'))unlockZone('feria');if(S.tools.includes('curva'))unlockZone('plaza');if(S.tools.includes('resultado'))unlockZone('redes');if(S.tools.includes('mapa_trans')&&S.tools.includes('comunicado')&&S.fragments.length>=5)unlockZone('comite')}
+
+function dragItem(ev,el){ev.dataTransfer.setData('text/item',el.dataset.item)}
+function pickItem(id){S.pickedItem=id;toast('Objeto seleccionado: '+items[id].name+'. Toca una ranura A o B.')}
+function dropCombo(ev,slot){ev.preventDefault();let id=ev.dataTransfer.getData('text/item');if(id)setCombo(slot,id)}
+function dropPickedCombo(slot){if(S.pickedItem)setCombo(slot,S.pickedItem)}
+function setCombo(slot,id){let idx=slot.dataset.slot==='A'?0:1;S.combo[idx]=id;slot.innerHTML=toolMini(id);S.pickedItem=null}
+function toolMini(id){let it=items[id];return `<div class="tool unlocked" data-item="${id}"><img src="${it.img}" onerror="this.style.display='none'"><div><div class="tool-name">${it.name}</div><div class="tool-desc">${it.desc}</div></div></div>`}
+function clearCombo(){S.combo=[null,null];$('comboA').innerHTML='Ranura A';$('comboB').innerHTML='Ranura B'}
+function combineItems(){let [a,b]=S.combo;if(!a||!b)return toast('Necesitas dos objetos para combinar.');let key=[a,b].sort().join('+'),rule=comboRules[key];if(!rule)return toast('Estos objetos no generan una evidencia nueva.');addItem(rule.result);if(rule.effects)apply(rule.effects);(rule.unlockZones||[]).forEach(unlockZone);toast(rule.msg);clearCombo();renderAll()}
+function apply(e){Object.keys(e||{}).forEach(k=>{if(typeof S[k]==='number')S[k]+=e[k]});S.risk=clamp(S.risk);S.trust=clamp(S.trust);S.evidence=clamp(S.evidence)}
+function showFeedback(ok,msg){let f=$('feedback');if(!f)return;f.className='feedback show '+(ok?'good':'bad');f.innerHTML=`<b>${ok?'✅ Avance confirmado':'⚠ Revisión necesaria'}</b><br>${msg}`}
+function closeModal(){$('modal').classList.remove('open')}
+function switchPanel(name,btn){document.querySelectorAll('.panel').forEach(p=>{p.style.display='none';p.classList.remove('active')});$('panel-'+name).style.display='grid';$('panel-'+name).classList.add('active');document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');renderReport()}
+function reward(type,img,title,desc){$('rewardType').textContent=type;$('rewardTitle').textContent=title;$('rewardDesc').textContent=desc;$('rewardImg').src=img||'assets/objects/obj_sello_epidemiologico.png';$('rewardImg').onerror=function(){this.style.display='none'};$('reward').classList.add('show')}
+function closeReward(){$('reward').classList.remove('show')}
+function pop(type,title,text){$('popupType').textContent=type;$('popupTitle').textContent=title;$('popupText').textContent=text;$('popup').classList.add('show');setTimeout(()=>$('popup').classList.remove('show'),4300)}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>$('toast').classList.remove('show'),2500)}
+function clamp(n){return Math.max(0,Math.min(100,Math.round(n)))}
+
+/* ============ HELP MODAL ============ */
+function openHelp(){
+  $('helpModal').classList.add('open');
+  $('helpBody').innerHTML=`
+  <div class="help-section"><h3>🎮 Controles</h3>
+    <ul>
+      <li><b>Mapa</b>: clic en una zona para hablar con el NPC.</li>
+      <li><b>Misión</b>: primero recoge pistas, luego abre el reto (2 etapas por misión).</li>
+      <li><b>Drag & drop</b>: arrastra tarjetas u objetos, o haz clic + clic en móvil.</li>
+      <li><b>Inventario</b>: combina dos objetos en las ranuras A y B para crear nuevas evidencias.</li>
+      <li><b>Pistas LEO-7</b>: cuestan evidencia. Más caras al inicio (–5%), más baratas si llevas varios intentos (–2%).</li>
+    </ul>
+  </div>
+  <div class="help-section"><h3>📖 Glosario epidemiológico</h3>
+    <ul>
+      <li><b>Brote</b>: aumento inusual de casos en un lugar y tiempo definido.</li>
+      <li><b>Epidemia</b>: brote que cruza varias zonas geográficas.</li>
+      <li><b>Pandemia</b>: epidemia que afecta varios países o continentes.</li>
+      <li><b>Tasa de incidencia</b>: nuevos casos / población expuesta × 100.</li>
+      <li><b>Tasa de ataque</b>: enfermos / expuestos × 100. Útil en brotes localizados.</li>
+      <li><b>Vínculo epidemiológico</b>: conexión entre casos por exposición común.</li>
+      <li><b>Triage</b>: priorización clínica (rojo/amarillo/verde).</li>
+      <li><b>Prevención</b>: evitar enfermedad. <b>Promoción</b>: fomentar salud y entornos saludables.</li>
+    </ul>
+  </div>
+  <div class="help-section"><h3>💡 Consejos</h3>
+    <ul>
+      <li>Lee toda la narrativa antes de responder. Hay distractores.</li>
+      <li>Cuida la <b>confianza pública</b>: comunicación irresponsable la baja.</li>
+      <li>Evita pedir pista en el primer intento: piensa con la evidencia disponible.</li>
+      <li>Combina objetos en el inventario: muchas zonas se desbloquean ahí.</li>
+    </ul>
+  </div>`;
+}
+function closeHelp(){$('helpModal').classList.remove('open')}
+
+/* ============ RESET ============ */
+function confirmReset(){
+  if(confirm('¿Reiniciar la partida? Se perderá todo el progreso.')){
+    location.reload();
+  }
+}
+
+/* ============ FINAL GAME ============ */
+function finishGame(){
+  let totalAttempts=Object.values(S.attempts).reduce((a,b)=>a+b,0);
+  let elapsed=elapsedString();
+  let rank='A',title='Brote contenido',msg='El equipo logró interpretar evidencia, combinar objetos y aplicar medidas sanitarias.';
+  if(S.risk<30&&S.trust>=85&&S.evidence>=90&&S.hintsUsed<=2){rank='S';title='Contención impecable';msg='Respuesta ejemplar: evidencia sólida, riesgo bajo y comunicación efectiva.'}
+  else if(S.risk>70||S.trust<45){rank='C';title='Crisis comunicacional';msg='El brote fue identificado, pero la confianza pública quedó vulnerable.'}
+  else if(S.risk>55||S.hintsUsed>8){rank='B';title='Control tardío';msg='Se resolvió, pero algunas decisiones elevaron el riesgo o requirieron mucha asistencia.'}
+  $('rank').textContent=rank;
+  $('finalTitle').textContent=title;
+  $('finalMsg').textContent=msg;
+  $('fRisk').textContent=S.risk+'%';
+  $('fTrust').textContent=S.trust+'%';
+  $('fEvidence').textContent=S.evidence+'%';
+  if($('fTime'))$('fTime').textContent=elapsed;
+  if($('fHints'))$('fHints').textContent=S.hintsUsed;
+  if($('fAttempts'))$('fAttempts').textContent=totalAttempts;
+  if($('missionRecap')){
+    $('missionRecap').innerHTML=Object.entries(missions).map(([id,m])=>{
+      let stars=S.missionRating[id]||0;
+      let starStr=[1,2,3].map(i=>i<=stars?'★':'☆').join('');
+      let attempts=(S.attempts[id+'_0']||0)+(S.attempts[id+'_1']||0);
+      return `<div class="recap-row"><div class="mission-num">${m.num}</div><div><b>${m.title}</b><br><span class="txt" style="font-size:11px">Intentos: ${attempts} · Pistas: ${S.hintsByMission[id]||0}</span></div><div class="stars">${starStr}</div></div>`;
+    }).join('');
+  }
+  show('final');
+}
+</script>
+</body>
+</html>
